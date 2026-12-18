@@ -1,5 +1,7 @@
 "use server";
 
+import { SIZES } from "@/lib/site";
+
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -333,7 +335,13 @@ export async function saveProductAction(_prev: ActionState, fd: FormData): Promi
   const stitchingFeePence = stitchRaw ? poundsToPence(stitchRaw) : 0;
   if (stitchingFeePence === null) return { error: "Enter a valid custom stitching fee." };
 
-  const sizes = fd.getAll("sizes").map((s) => String(s).trim()).filter(Boolean);
+  // A custom-only design has no ready-to-ship sizes.
+  const mode = fd.get("mode");
+  if (mode !== "custom" && mode !== "ready" && mode !== "both") return { error: "Select an order option." };
+  const sizes = mode === "custom" ? [] : fd.getAll("sizes").map(String);
+  if (mode !== "custom" && (!sizes.length || sizes.some(size => !SIZES.some(s => s === size)))) {
+    return { error: "Choose at least one valid ready-to-ship size." };
+  }
 
   const parsed = productSchema.safeParse({
     name: rawName,
@@ -349,7 +357,7 @@ export async function saveProductAction(_prev: ActionState, fd: FormData): Promi
     videoUrl: String(fd.get("videoUrl") || "") || undefined,
     stock: fd.get("stock") || 0,
     sizes,
-    allowCustomStitching: fd.get("allowCustomStitching") === "on",
+    allowCustomStitching: mode !== "ready",
     isActive: fd.get("isActive") === "on",
     isFeatured: fd.get("isFeatured") === "on",
     metaTitle: String(fd.get("metaTitle") || "") || undefined,

@@ -80,3 +80,29 @@ h1, h2, h3, .font-display {
 
 .skip-link { position: absolute; left: -9999px; }
 .skip-link:focus { left: 1rem; top: 1rem; z-index: 100; background: #fff; padding: 0.5rem 1rem; }
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes portrait-in {
+  from { opacity: .65; transform: scale(1.045); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy { animation: rise-in .65s ease-out; }
+  .hero-portrait { animation: portrait-in 1.4s ease-out; }
+  details[open] .faq-answer { animation: rise-in .28s ease-out; }
+  #main .btn:hover { transform: translateY(-2px); }
+  @supports (animation-timeline: view()) {
+    #main > section:not(:first-child) h2 {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #main * { transition: none; }
+}

@@ -6,7 +6,6 @@ import { PrismaClient } from "../src/generated/prisma/client";
 const adapter = new PrismaLibSql({ url: process.env.DATABASE_URL || "file:./prisma/dev.db" });
 const db = new PrismaClient({ adapter });
 
-const STANDARD_SIZES = ["XS", "S", "M", "L", "XL", "Unstitched"];
 const CARE = [
   "Dry clean only.",
   "Do not wash, soak, or bleach.",
@@ -28,7 +27,7 @@ const PRODUCTS = [
     pricePence: 18500,
     isFeatured: true,
     shortDescription: "Icy blue pure silk straight-cut suit with diagonal hand-embellished bead, sequin and fine thread work.",
-    description: "Zar-e-Noor pairs high-grade pure silk in a luminous icy blue tone with diagonal artisanal hand-work. Designed for festive gatherings and formal evenings, available in standard sizes or custom stitched to your measurements.",
+    description: "Zar-e-Noor pairs high-grade pure silk in a luminous icy blue tone with diagonal artisanal hand-work. Designed for festive gatherings and formal evenings, custom stitched to your measurements.",
   },
   {
     name: "Aabroo",
@@ -264,7 +263,7 @@ async function main() {
         workType: p.workType,
         pricePence: p.pricePence,
         stock: 5,
-        sizes: JSON.stringify(STANDARD_SIZES),
+        sizes: "[]",
         allowCustomStitching: true,
         stitchingFeePence: 0,
         isActive: true,

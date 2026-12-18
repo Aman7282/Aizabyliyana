@@ -70,10 +70,11 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                         <p className="text-xs text-muted font-mono">{item.sku}</p>
                         {m && (
                           <div className="mt-2 rounded bg-ivory border border-sand p-2 text-xs space-y-1">
+                            {m.wearerName && <p>Made for: <strong>{String(m.wearerName)}</strong></p>}
                             <p className="font-medium text-maroon">Custom Measurements (inches):</p>
                             <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
                               {Object.entries(m)
-                                .filter(([k]) => k !== "notes")
+                                .filter(([k]) => k !== "notes" && k !== "wearerName")
                                 .map(([k, v]) => (
                                   <span key={k}>{MEASUREMENT_LABELS.get(k) || k}: <strong>{String(v)}&quot;</strong></span>
                                 ))}

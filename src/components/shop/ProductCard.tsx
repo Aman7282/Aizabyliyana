@@ -1,3 +1,4 @@
+import { parseSizes } from "@/lib/sizes";
 import Image from "next/image";
 import Link from "next/link";
 import { formatGBP } from "@/lib/money";
@@ -8,6 +9,9 @@ export type ProductCardData = {
   pricePence: number;
   compareAtPence: number | null;
   stock: number;
+  sizes: string;
+  allowCustomStitching: boolean;
+  stitchingFeePence: number;
   images: { url: string; alt: string | null }[];
   category?: { name: string } | null;
 };
@@ -15,7 +19,9 @@ export type ProductCardData = {
 export function ProductCard({ product, priority = false }: { product: ProductCardData; priority?: boolean }) {
   const img = product.images[0];
   const second = product.images[1];
-  const onSale = product.compareAtPence && product.compareAtPence > product.pricePence;
+  const ready = parseSizes(product.sizes).length > 0;
+  const price = product.pricePence + (ready ? 0 : product.stitchingFeePence);
+  const onSale = product.compareAtPence && product.compareAtPence > price;
   return (
     <Link href={`/products/${product.slug}`} className="group block">
       <div className="relative aspect-[3/4] overflow-hidden bg-sand">
@@ -48,8 +54,13 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         <h3 className="font-display text-lg leading-snug group-hover:text-maroon">{product.name}</h3>
         <p className="mt-1 text-sm">
           {onSale && <s className="mr-2 text-muted">{formatGBP(product.compareAtPence!)}</s>}
-          <span className={onSale ? "text-maroon" : ""}>{formatGBP(product.pricePence)}</span>
+          <span className={onSale ? "text-maroon" : ""}>{formatGBP(price)}</span>
         </p>
+        {product.stock > 0 && (
+          <p className="mt-2 text-xs font-medium text-maroon underline underline-offset-4">
+            {product.allowCustomStitching ? ready ? "Custom made or ready to ship" : "Customise this dress" : "Shop ready to ship"}
+          </p>
+        )}
       </div>
     </Link>
   );

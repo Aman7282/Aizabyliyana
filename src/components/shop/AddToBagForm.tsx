@@ -22,8 +22,9 @@ type Props = {
 
 export function AddToBagForm({ product }: Props) {
   const { add } = useCart();
-  const options = [...product.sizes, ...(product.allowCustomStitching ? [CUSTOM_SIZE] : [])];
-  const [size, setSize] = useState<string | null>(options[0] ?? null);
+  const initialSize = product.allowCustomStitching ? CUSTOM_SIZE : product.sizes[0];
+  const [wearerName, setWearerName] = useState("");
+  const [size, setSize] = useState<string | null>(initialSize ?? null);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +33,7 @@ export function AddToBagForm({ product }: Props) {
 
   const isCustom = size === CUSTOM_SIZE;
   const effectivePrice = product.pricePence + (isCustom ? product.stitchingFeePence : 0);
-  const outOfStock = product.stock <= 0;
+  const outOfStock = product.stock <= 0 || !initialSize;
 
   const setField = (k: string, v: string) => setM((prev) => ({ ...prev, [k]: v }));
 
@@ -40,14 +41,15 @@ export function AddToBagForm({ product }: Props) {
     e.preventDefault();
     setError(null);
     if (outOfStock) return;
-    if (options.length > 0 && !size) {
+    if (!size) {
       setError("Please select a size or custom stitching.");
       return;
     }
 
     let measurements: Measurements | null = null;
     if (isCustom) {
-      measurements = {};
+      if (!wearerName.trim()) return setError("Enter the name for this dress.");
+      measurements = { wearerName: wearerName.trim() };
       for (const [k, label] of [...SHIRT_MEASUREMENTS, ...TROUSER_MEASUREMENTS]) {
         const val = parseFloat(m[k] || "");
         if (!Number.isFinite(val) || val < 1 || val > 80) {
@@ -77,6 +79,7 @@ export function AddToBagForm({ product }: Props) {
     const lines = [`Hello Aiza by Liyaana, I would like to enquire about / order *${product.name}* (${formatGBP(effectivePrice)}).`];
     if (size) lines.push(`Size: ${size}`);
     if (isCustom) {
+      if (wearerName.trim()) lines.push("Made for: " + wearerName.trim());
       const filled = [...SHIRT_MEASUREMENTS, ...TROUSER_MEASUREMENTS].filter(([k]) => m[k]).map(([k, label]) => `${label}: ${m[k]}"`);
       if (filled.length) lines.push("Measurements: " + filled.join(", "));
       if (notes.trim()) lines.push(`Notes: ${notes.trim()}`);
@@ -86,33 +89,37 @@ export function AddToBagForm({ product }: Props) {
 
   return (
     <form onSubmit={handleAdd} className="space-y-6">
-      {options.length > 0 && (
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="label !mb-0">Select Size</span>
-            <Link href="/size-guide" className="text-xs underline text-muted hover:text-maroon">
-              Size guide
-            </Link>
-          </div>
+      <fieldset className="space-y-3">
+        <legend className="label">Order options</legend>
+        <div className="flex flex-wrap gap-2">
+          {product.allowCustomStitching && (
+            <button type="button" aria-pressed={isCustom}
+              className="rounded-full border border-maroon px-5 py-3 text-sm text-maroon aria-pressed:bg-maroon aria-pressed:text-white"
+              onClick={() => { setSize(CUSTOM_SIZE); setError(null); setAdded(false); }}>
+              Custom made{product.sizes.length > 0 && product.stitchingFeePence > 0 && " (+" + formatGBP(product.stitchingFeePence) + ")"}
+            </button>
+          )}
+          {product.sizes.length > 0 && (
+            <button type="button" aria-pressed={!isCustom}
+              className="rounded-full border border-maroon px-5 py-3 text-sm text-maroon aria-pressed:bg-maroon aria-pressed:text-white"
+              onClick={() => { if (isCustom) setSize(product.sizes[0]); setError(null); setAdded(false); }}>
+              Ready to ship
+            </button>
+          )}
+        </div>
+        <Link href="/size-guide" className="inline-block text-sm underline underline-offset-4">
+          {isCustom ? "How to take your measurements" : "Size guide"}
+        </Link>
+        {!isCustom && (
           <div className="flex flex-wrap gap-2">
-            {options.map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => { setSize(opt); setError(null); }}
-                className={`border px-4 py-2 text-xs uppercase tracking-wider transition ${
-                  size === opt
-                    ? "border-maroon bg-maroon text-white"
-                    : "border-[#d8d2c8] text-ink hover:border-ink"
-                }`}
-              >
-                {opt}
-                {opt === CUSTOM_SIZE && product.stitchingFeePence > 0 && ` (+${formatGBP(product.stitchingFeePence)})`}
-              </button>
+            {product.sizes.map(opt => (
+              <button key={opt} type="button" aria-pressed={size === opt}
+                className="border border-sand px-4 py-2 text-sm aria-pressed:bg-ink aria-pressed:text-white"
+                onClick={() => { setSize(opt); setAdded(false); }}>{opt}</button>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </fieldset>
 
       {isCustom && (
         <div className="rounded-lg border border-sand bg-ivory p-5 space-y-5">
@@ -124,6 +131,12 @@ export function AddToBagForm({ product }: Props) {
             </p>
           </div>
 
+          <div>
+            <label className="label" htmlFor="wearer">Who is this dress for? *</label>
+            <input id="wearer" className="input" placeholder="Full name" maxLength={100} required
+              value={wearerName} onChange={e => setWearerName(e.target.value)} />
+            <p className="mt-2 text-xs text-muted">We collect your email, phone and delivery address at checkout.</p>
+          </div>
           <div>
             <h4 className="text-xs uppercase tracking-widest font-medium text-maroon mb-3">Shirt Measurements</h4>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -183,7 +196,7 @@ export function AddToBagForm({ product }: Props) {
         </div>
       )}
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center border border-[#d8d2c8]">
           <button
             type="button"
@@ -207,9 +220,9 @@ export function AddToBagForm({ product }: Props) {
         <button
           type="submit"
           disabled={outOfStock}
-          className="btn flex-1 rounded-full bg-maroon text-white hover:bg-maroon-dark"
+          className="btn min-w-[min(100%,15rem)] flex-1 rounded-full bg-maroon text-white hover:bg-maroon-dark"
         >
-          {outOfStock ? "Sold Out" : `Add to Bag — ${formatGBP(effectivePrice * qty)}`}
+          {outOfStock ? "Sold Out" : `${isCustom ? "Add custom order to bag" : "Add ready-to-ship dress to bag"} — ${formatGBP(effectivePrice * qty)}`}
         </button>
       </div>
 

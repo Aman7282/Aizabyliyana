@@ -16,9 +16,9 @@ export const dynamic = "force-dynamic";
 export default async function ShopPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; category?: string }>;
+  searchParams: Promise<{ sort?: string; category?: string; fit?: string }>;
 }) {
-  const { sort = "newest", category } = await searchParams;
+  const { sort = "newest", category, fit } = await searchParams;
   const orderBy =
     sort === "price_asc"
       ? ({ pricePence: "asc" } as const)
@@ -29,7 +29,7 @@ export default async function ShopPage({
   const [categories, products] = await Promise.all([
     db.category.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     db.product.findMany({
-      where: { isActive: true, ...(category ? { category: { slug: category } } : {}) },
+      where: { isActive: true, ...(fit === "custom" ? { allowCustomStitching: true } : {}), ...(category ? { category: { slug: category } } : {}) },
       orderBy,
       include: { images: { orderBy: { sortOrder: "asc" }, take: 2 }, category: { select: { name: true } } },
     }),
@@ -42,13 +42,14 @@ export default async function ShopPage({
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-sand pb-8">
         <div>
           <p className="eyebrow">All Designs</p>
-          <h1 className="font-display text-4xl md:text-5xl mt-2">Shop Collection</h1>
+          <h1 className="font-display text-4xl md:text-5xl mt-2">{fit === "custom" ? "Custom-made dresses" : "Shop Collection"}</h1>
           <p className="text-sm text-muted mt-2">{products.length} {products.length === 1 ? "design" : "designs"}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-wider">
-          <Link href="/shop" className={`px-3 py-1.5 rounded-full border ${!category ? "border-maroon bg-maroon text-white" : "border-sand"}`}>
+          <Link href="/shop" className={`px-3 py-1.5 rounded-full border ${!category && !fit ? "border-maroon bg-maroon text-white" : "border-sand"}`}>
             All
           </Link>
+          <Link href="/shop?fit=custom" className={`rounded-full border px-3 py-1.5 ${fit === "custom" ? "bg-maroon text-white" : "border-sand"}`}>Custom made</Link>
           {categories.map((c) => (
             <Link
               key={c.id}
@@ -64,7 +65,7 @@ export default async function ShopPage({
               ["price_asc", "Price ↑"],
               ["price_desc", "Price ↓"],
             ].map(([k, label]) => (
-              <Link key={k} href={`/shop?sort=${k}`} className={`hover:text-maroon ${sort === k ? "text-maroon font-medium underline" : "text-muted"}`}>
+              <Link key={k} href={`/shop?sort=${k}${fit === "custom" ? "&fit=custom" : ""}`} className={`hover:text-maroon ${sort === k ? "text-maroon font-medium underline" : "text-muted"}`}>
                 {label}
               </Link>
             ))}

@@ -39,7 +39,7 @@ export function CartView({ freeThresholdPence, ukShippingPence }: { freeThreshol
                   </Link>
                   {line.size && <p className="text-xs uppercase tracking-wider text-muted mt-1">Size: {line.size}</p>}
                   {line.measurements && (
-                    <p className="text-xs text-muted mt-1">Custom measurements attached</p>
+                    <p className="text-xs text-muted mt-1">Made for: {line.measurements.wearerName || "Custom fit"}</p>
                   )}
                 </div>
                 <p className="text-sm font-medium">{formatGBP(line.pricePence * line.quantity)}</p>

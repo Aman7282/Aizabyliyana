@@ -238,6 +238,7 @@ export function CheckoutForm({ methods, ukShippingPence, intlShippingPence, free
                 <div>
                   <p className="font-medium">{l.name} × {l.quantity}</p>
                   {l.size && <p className="text-xs text-muted">{l.size}</p>}
+                  {l.measurements?.wearerName && <p className="text-xs text-muted">Made for: {l.measurements.wearerName}</p>}
                 </div>
                 <span>{formatGBP(l.pricePence * l.quantity)}</span>
               </li>

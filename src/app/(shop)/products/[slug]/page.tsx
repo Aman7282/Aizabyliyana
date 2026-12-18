@@ -45,7 +45,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     include: { images: { orderBy: { sortOrder: "asc" }, take: 2 }, category: { select: { name: true } } },
   });
 
-  const onSale = product.compareAtPence && product.compareAtPence > product.pricePence;
+  const customOnly = product.allowCustomStitching && !parseSizes(product.sizes).length;
+  const price = product.pricePence + (customOnly ? product.stitchingFeePence : 0);
+  const onSale = product.compareAtPence && product.compareAtPence > price;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 md:px-8 space-y-16">
@@ -67,11 +69,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <h1 className="font-display text-4xl md:text-5xl mt-1">{product.name}</h1>
             <p className="mt-3 text-2xl">
               {onSale && <s className="mr-3 text-lg text-muted">{formatGBP(product.compareAtPence!)}</s>}
-              <span className={onSale ? "text-maroon" : ""}>{formatGBP(product.pricePence)}</span>
+              <span className={onSale ? "text-maroon" : ""}>{formatGBP(price)}</span>
               <span className="ml-2 text-xs text-muted uppercase tracking-wider">inc. VAT</span>
             </p>
             <p className="mt-1 text-xs text-muted">
-              SKU: {product.sku} · {product.stock > 0 ? `${product.stock} available` : "Out of stock"}
+              SKU: {product.sku} · {product.stock > 0 ? `${product.stock} ${product.allowCustomStitching ? "order slots" : "units"} available` : "Out of stock"}
             </p>
           </div>
 
@@ -147,7 +149,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             "@type": "Offer",
             url: `${site.url}/products/${product.slug}`,
             priceCurrency: "GBP",
-            price: (product.pricePence / 100).toFixed(2),
+            price: (price / 100).toFixed(2),
             availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
             itemCondition: "https://schema.org/NewCondition",
           },

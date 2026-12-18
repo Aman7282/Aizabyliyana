@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { penceToPounds } from "@/lib/money";
 import { SIZES } from "@/lib/site";
 import { deleteProductAction, deleteProductImageAction, saveProductAction, type ActionState } from "../../actions";
@@ -36,6 +36,9 @@ type ProductData = {
 const initial: ActionState = {};
 
 export function ProductForm({ categories, product }: { categories: CategoryOpt[]; product?: ProductData }) {
+  const [mode, setMode] = useState(
+    !product ? "custom" : !product.allowCustomStitching ? "ready" : product.sizes.length ? "both" : "custom"
+  );
   const [state, action, pending] = useActionState(saveProductAction, initial);
 
   return (
@@ -76,12 +79,12 @@ export function ProductForm({ categories, product }: { categories: CategoryOpt[]
             <input id="p-compare" name="compareAt" defaultValue={penceToPounds(product?.compareAtPence)} placeholder="Optional" className="input" />
           </div>
           <div>
-            <label className="label" htmlFor="p-stock">Stock *</label>
+            <label className="label" htmlFor="p-stock">Available units / order slots *</label>
             <input id="p-stock" name="stock" type="number" min="0" required defaultValue={product?.stock ?? 5} className="input" />
           </div>
           <div>
             <label className="label" htmlFor="p-stitch">Custom Stitch Fee (£)</label>
-            <input id="p-stitch" name="stitchingFee" defaultValue={product ? penceToPounds(product.stitchingFeePence) : "0.00"} className="input" />
+            <input id="p-stitch" name="stitchingFee" disabled={mode === "ready"} defaultValue={product ? penceToPounds(product.stitchingFeePence) : "0.00"} className="input" />
           </div>
         </div>
 
@@ -101,7 +104,14 @@ export function ProductForm({ categories, product }: { categories: CategoryOpt[]
         </div>
 
         <div>
-          <span className="label">Available Sizes</span>
+          <label htmlFor="mode" className="label">Order options</label>
+          <select id="mode" name="mode" className="input" value={mode} onChange={e => setMode(e.target.value)}>
+            <option value="custom">Custom made only</option>
+            <option value="ready">Ready to ship only</option>
+            <option value="both">Custom made and ready to ship</option>
+          </select>
+          <fieldset disabled={mode === "custom"} hidden={mode === "custom"} className="mt-4">
+          <legend className="label">Ready-to-ship sizes (select at least one)</legend>
           <div className="flex flex-wrap gap-3 pt-1 text-sm">
             {SIZES.map((s) => (
               <label key={s} className="flex items-center gap-1.5 cursor-pointer">
@@ -109,20 +119,17 @@ export function ProductForm({ categories, product }: { categories: CategoryOpt[]
                   type="checkbox"
                   name="sizes"
                   value={s}
-                  defaultChecked={product ? product.sizes.includes(s) : s !== "XXL"}
+                  defaultChecked={product?.sizes.includes(s) ?? false}
                   className="accent-maroon"
                 />
                 <span>{s}</span>
               </label>
             ))}
           </div>
+          </fieldset>
         </div>
 
         <div className="flex flex-wrap gap-6 text-sm border-y border-sand py-4">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" name="allowCustomStitching" defaultChecked={product ? product.allowCustomStitching : true} className="accent-maroon" />
-            <span>Enable Custom Made-to-Measure Form</span>
-          </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" name="isActive" defaultChecked={product ? product.isActive : true} className="accent-maroon" />
             <span>Active (visible on store)</span>

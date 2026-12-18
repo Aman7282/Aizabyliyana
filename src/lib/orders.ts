@@ -17,6 +17,7 @@ const inches = z.number().min(1).max(80);
 export const measurementsSchema = z
   .object({
     ...Object.fromEntries(MEASUREMENT_KEYS.map((k) => [k, inches])),
+    wearerName: text(100),
     notes: z.string().trim().max(500).optional(),
   })
   .strict();
@@ -85,7 +86,7 @@ export async function createOrder(input: CheckoutInput) {
     if (isCustom) {
       if (!p.allowCustomStitching) throw new CheckoutError(`${p.name} is not available for custom stitching.`);
       if (!item.measurements) throw new CheckoutError(`Please provide your measurements for ${p.name}.`);
-    } else if (productSizes.length > 0 && (!item.size || !productSizes.includes(item.size))) {
+    } else if (!item.size || !productSizes.includes(item.size) || item.measurements) {
       throw new CheckoutError(`Please choose a valid size for ${p.name}.`);
     }
 
