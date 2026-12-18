@@ -1,0 +1,10 @@
+# Security safeguard: this folder contains a Next.js + PostgreSQL application,
+# not PHP files. Deny direct Apache HTTP access so .env, source code, and
+# node_modules can never be downloaded or exposed by XAMPP.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

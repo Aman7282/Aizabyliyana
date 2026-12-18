@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f1ea"/>
+      <stop offset="1" stop-color="#ece3d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#g)"/>
+  <rect x="24" y="24" width="552" height="752" fill="none" stroke="#b08d57" stroke-opacity=".45"/>
+  <path d="M318 300c40-50 70-60 92-62-12 18-30 44-58 66-18 14-34 20-46 22l-26 34-6-4 24-36c0-12 6-12 20-20z" fill="#7b1e22" opacity=".85"/>
+  <text x="300" y="420" text-anchor="middle" font-family="Georgia, serif" font-size="72" fill="#141414" letter-spacing="4">Aiza</text>
+  <text x="300" y="462" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#6b6560">by Liyaana</text>
+  <text x="300" y="540" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#b08d57" letter-spacing="5">IMAGE COMING SOON</text>
+</svg>

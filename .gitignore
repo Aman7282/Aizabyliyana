@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env.production
+.env.*.local
+prisma/*.db*
+storage/uploads/*
+!storage/uploads/.gitkeep
+*.log
+next-env.d.ts
+*.tsbuildinfo
+src/generated
