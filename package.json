@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && npm run db:setup && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:setup": "npm run db:migrate && npm run db:seed",
     "admin:create": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
@@ -32,7 +33,6 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/bcryptjs": "2.4.6",
     "@types/node": "^22.20.8",
-    "@types/pg": "^8.23.1",
     "@types/qrcode": "1.5.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
