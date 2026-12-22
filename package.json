@@ -14,8 +14,6 @@
     "admin:create": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
-    "@libsql/client": "^0.18.0",
-    "@prisma/adapter-libsql": "^7.10.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "2.4.3",

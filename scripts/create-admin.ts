@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaLibSql } from "@prisma/adapter-libsql";
+import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
 
@@ -15,7 +15,11 @@ async function main() {
     throw new Error("Set ADMIN_PASSWORD in environment with at least 12 characters.");
   }
 
-  const adapter = new PrismaLibSql({ url: process.env.DATABASE_URL || "file:./prisma/dev.db" });
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error("DATABASE_URL must be configured with a PostgreSQL connection string.");
+  }
+  const adapter = new PrismaPg({ connectionString });
   const db = new PrismaClient({ adapter });
   try {
     const hash = await bcrypt.hash(password, 12);

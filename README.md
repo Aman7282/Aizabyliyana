@@ -33,15 +33,15 @@ Full-stack Next.js 16 + PostgreSQL + Prisma 7 rebuild of [aizabyliyaana.co.uk](h
 
 ## Quick Start (Local Development)
 
-1. Copy `.env.example` to `.env` and fill in `DATABASE_URL` and `ENCRYPTION_KEY`:
+1. Create a PostgreSQL database, then copy `.env.example` to `.env` and fill in `DATABASE_URL` and `ENCRYPTION_KEY`:
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
    ```
-2. Install packages, generate Prisma client, push schema, and seed the 2 categories + 15 real products:
+2. Install packages, generate Prisma client, apply the committed PostgreSQL migrations, and seed the catalogue:
    ```bash
    npm install
    npx prisma generate
-   npx prisma db push
+   npm run db:migrate
    npm run db:seed
    ```
 3. Create your admin account (if not seeded via `.env`):
