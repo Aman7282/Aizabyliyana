@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false, // don't advertise the framework
   reactStrictMode: true,
   experimental: {
+    turbopackPluginRuntimeStrategy: "workerThreads",
     serverActions: {
       bodySizeLimit: "12mb", // product image uploads (each file is still capped at 5MB)
       allowedOrigins: process.env.SITE_URL ? [new URL(process.env.SITE_URL).host] : undefined,
