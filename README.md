@@ -1,6 +1,6 @@
 # Aiza by Liyaana — E-Commerce Platform
 
-Full-stack Next.js 16 + PostgreSQL + Prisma 7 rebuild of [aizabyliyaana.co.uk](https://aizabyliyaana.co.uk/) featuring SEO-friendly URLs, structured data, bespoke made-to-measure tailoring forms, multi-method UK checkout (Stripe, PayPal, Bank Transfer, Cash on Delivery), a hardened admin dashboard, and UK GDPR / PECR / Consumer Rights compliance.
+Full-stack Next.js 16 + MySQL + Prisma 7 rebuild of [aizabyliyaana.co.uk](https://aizabyliyaana.co.uk/) featuring SEO-friendly URLs, structured data, bespoke made-to-measure tailoring forms, multi-method UK checkout (Stripe, PayPal, Bank Transfer, Cash on Delivery), a hardened admin dashboard, and UK GDPR / PECR / Consumer Rights compliance.
 
 ## Key Security Features
 - **No framework leakage**: `poweredByHeader: false`.
@@ -33,11 +33,11 @@ Full-stack Next.js 16 + PostgreSQL + Prisma 7 rebuild of [aizabyliyaana.co.uk](h
 
 ## Quick Start (Local Development)
 
-1. Create a PostgreSQL database, then copy `.env.example` to `.env` and fill in `DATABASE_URL` and `ENCRYPTION_KEY`:
+1. Create a MySQL database, then copy `.env.example` to `.env` and fill in `DATABASE_URL` and `ENCRYPTION_KEY`:
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
    ```
-2. Install packages, generate Prisma client, apply the committed PostgreSQL migrations, and seed the catalogue:
+2. Install packages, generate Prisma client, apply the committed MySQL migrations, and seed the catalogue:
    ```bash
    npm install
    npx prisma generate
