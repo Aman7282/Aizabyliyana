@@ -2,8 +2,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MANAGERS, requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getWebsiteMediaLibrary } from "@/lib/media-library";
 import { parseSizes } from "@/lib/sizes";
-import { ProductForm } from "../ProductForm";
+import { ProductForm, type ProductFaqRow } from "../ProductForm";
+
+function parseProductFaqs(raw: unknown): ProductFaqRow[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (item): item is { q: string; a: string } =>
+        Boolean(item) && typeof item === "object" && typeof (item as any).q === "string" && typeof (item as any).a === "string",
+    )
+    .map((item) => ({ q: item.q, a: item.a }));
+}
 
 export default async function EditProductPage({
   params,
@@ -15,9 +26,10 @@ export default async function EditProductPage({
   await requireAdmin({ roles: MANAGERS });
   const { id } = await params;
   const { saved } = await searchParams;
-  const [product, categories] = await Promise.all([
+  const [product, categories, mediaLibrary] = await Promise.all([
     db.product.findUnique({ where: { id }, include: { images: { orderBy: { sortOrder: "asc" } } } }),
     db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } }),
+    getWebsiteMediaLibrary(),
   ]);
   if (!product) notFound();
 
@@ -30,10 +42,24 @@ export default async function EditProductPage({
             View on storefront ↗
           </Link>
         </div>
-        <Link href="/admin/products" className="text-sm underline text-muted">← Back to products</Link>
+        <Link href="/admin/products" className="text-sm underline text-muted">
+          ← Back to products
+        </Link>
       </div>
-      {saved && <p className="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">Product saved successfully.</p>}
-      <ProductForm categories={categories} product={{ ...product, sizes: parseSizes(product.sizes) }} />
+      {saved && (
+        <p className="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          Product saved successfully.
+        </p>
+      )}
+      <ProductForm
+        categories={categories}
+        mediaLibrary={mediaLibrary}
+        product={{
+          ...product,
+          sizes: parseSizes(product.sizes),
+          faqs: parseProductFaqs(product.faqs),
+        }}
+      />
     </div>
   );
 }

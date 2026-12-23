@@ -6,10 +6,11 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { OrderStatus, PaymentStatus, Role } from "@/generated/prisma/client";
+import { OrderStatus, PaymentStatus, Prisma, Role } from "@/generated/prisma/client";
 import { audit } from "@/lib/audit";
 import { MANAGERS, createSession, destroyAllSessions, destroySession, requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { isValidLibraryImageUrl } from "@/lib/media-library";
 import { poundsToPence } from "@/lib/money";
 import { restock } from "@/lib/orders";
 import { decrypt, encrypt } from "@/lib/security/crypto";
@@ -299,6 +300,11 @@ const safeUrl = z
   .refine((v) => !v || /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(v), "Only https:// YouTube URLs are allowed")
   .optional();
 
+const faqEntrySchema = z.object({
+  q: z.string().trim().min(3, "FAQ question must be at least 3 characters").max(250),
+  a: z.string().trim().min(5, "FAQ answer must be at least 5 characters").max(2000),
+});
+
 const productSchema = z.object({
   name: z.string().trim().min(2).max(120),
   slug: z.string().trim().min(2).max(120).regex(SLUG_RE, "Use lowercase letters, numbers and hyphens only"),
@@ -318,6 +324,7 @@ const productSchema = z.object({
   isFeatured: z.boolean(),
   metaTitle: z.string().trim().max(120).optional(),
   metaDescription: z.string().trim().max(300).optional(),
+  faqs: z.array(faqEntrySchema).max(20).optional(),
 });
 
 export async function saveProductAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -343,6 +350,17 @@ export async function saveProductAction(_prev: ActionState, fd: FormData): Promi
     return { error: "Choose at least one valid ready-to-ship size." };
   }
 
+  // Parse custom admin FAQs (parallel faqQuestion[] + faqAnswer[] fields, ignoring blank rows)
+  const rawQs = fd.getAll("faqQuestion").map((v) => String(v || "").trim());
+  const rawAs = fd.getAll("faqAnswer").map((v) => String(v || "").trim());
+  const rawFaqs: { q: string; a: string }[] = [];
+  for (let i = 0; i < Math.max(rawQs.length, rawAs.length); i++) {
+    const q = rawQs[i] || "";
+    const a = rawAs[i] || "";
+    if (!q && !a) continue;
+    rawFaqs.push({ q, a });
+  }
+
   const parsed = productSchema.safeParse({
     name: rawName,
     slug: rawSlug,
@@ -362,53 +380,131 @@ export async function saveProductAction(_prev: ActionState, fd: FormData): Promi
     isFeatured: fd.get("isFeatured") === "on",
     metaTitle: String(fd.get("metaTitle") || "") || undefined,
     metaDescription: String(fd.get("metaDescription") || "") || undefined,
+    faqs: rawFaqs,
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message || "Invalid product data." };
 
-  // Upload any new images securely via sharp -> WebP
-  const files = fd.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length > 8) return { error: "Upload up to 8 images at a time." };
-  const savedUrls: string[] = [];
-  for (const file of files) {
+  // 1) Main Image: either newly uploaded file OR chosen from Website Gallery
+  let newMainUrl: string | null = null;
+  const newlyUploadedFiles: string[] = [];
+
+  const mainFile = fd.get("mainImageFile");
+  const mainGalleryUrl = String(fd.get("mainGalleryUrl") || "").trim();
+  if (mainFile instanceof File && mainFile.size > 0) {
     try {
-      savedUrls.push(await saveImage(file, 1600));
+      newMainUrl = await saveImage(mainFile, 1600);
+      newlyUploadedFiles.push(newMainUrl);
     } catch (e) {
-      await Promise.all(savedUrls.map(deleteImage));
-      return { error: e instanceof UploadError ? e.message : "Image upload failed." };
+      return { error: e instanceof UploadError ? e.message : "Main image upload failed." };
     }
+  } else if (mainGalleryUrl) {
+    if (!isValidLibraryImageUrl(mainGalleryUrl)) return { error: "Invalid main image selected from gallery." };
+    newMainUrl = mainGalleryUrl;
+  }
+
+  // 2) Gallery Images: newly uploaded files + any URLs picked from Website Gallery
+  const galleryFiles = [
+    ...fd.getAll("galleryFiles"),
+    ...fd.getAll("images"), // backwards-compatible fallback
+  ].filter((f): f is File => f instanceof File && f.size > 0);
+
+  if (galleryFiles.length > 10) {
+    await Promise.all(newlyUploadedFiles.map(deleteImage));
+    return { error: "Upload up to 10 gallery images at a time." };
+  }
+
+  const extraGalleryUrls: string[] = [];
+  for (const file of galleryFiles) {
+    try {
+      const saved = await saveImage(file, 1600);
+      newlyUploadedFiles.push(saved);
+      extraGalleryUrls.push(saved);
+    } catch (e) {
+      await Promise.all(newlyUploadedFiles.map(deleteImage));
+      return { error: e instanceof UploadError ? e.message : "Gallery image upload failed." };
+    }
+  }
+
+  const pickedGalleryUrls = fd
+    .getAll("galleryLibraryUrls")
+    .map((u) => String(u || "").trim())
+    .filter(Boolean);
+  for (const url of pickedGalleryUrls) {
+    if (!isValidLibraryImageUrl(url)) {
+      await Promise.all(newlyUploadedFiles.map(deleteImage));
+      return { error: "Invalid gallery image selected from website library." };
+    }
+    if (!extraGalleryUrls.includes(url)) extraGalleryUrls.push(url);
   }
 
   let productId = id;
   try {
+    const { faqs: parsedFaqs, sizes: parsedSizes, ...restFields } = parsed.data;
     const data = {
-      ...parsed.data,
-      sizes: stringifySizes(parsed.data.sizes),
+      ...restFields,
+      sizes: stringifySizes(parsedSizes),
+      faqs: parsedFaqs && parsedFaqs.length > 0 ? (parsedFaqs as Prisma.InputJsonValue) : Prisma.JsonNull,
       pricePence,
       compareAtPence,
       stitchingFeePence,
     };
+
     if (id) {
       const updated = await db.product.update({ where: { id }, data });
       productId = updated.id;
-      if (savedUrls.length) {
-        const last = await db.productImage.count({ where: { productId } });
-        await db.productImage.createMany({
-          data: savedUrls.map((url, idx) => ({ productId, url, alt: updated.name, sortOrder: last + idx })),
+
+      if (newMainUrl || extraGalleryUrls.length > 0) {
+        const currentImgs = await db.productImage.findMany({
+          where: { productId },
+          orderBy: { sortOrder: "asc" },
         });
+        let orderedUrls = currentImgs.map((i) => i.url);
+
+        if (newMainUrl) {
+          orderedUrls = [newMainUrl, ...orderedUrls.filter((u) => u !== newMainUrl)];
+        }
+        for (const gUrl of extraGalleryUrls) {
+          if (!orderedUrls.includes(gUrl)) orderedUrls.push(gUrl);
+        }
+
+        await db.$transaction([
+          db.productImage.deleteMany({ where: { productId } }),
+          db.productImage.createMany({
+            data: orderedUrls.map((url, idx) => ({
+              productId,
+              url,
+              alt: idx === 0 ? `${updated.name} — main image` : `${updated.name} — view ${idx + 1}`,
+              sortOrder: idx,
+            })),
+          }),
+        ]);
       }
+
       await audit(admin.id, "PRODUCT_UPDATED", "Product", productId, { name: updated.name, pricePence });
     } else {
+      const allOrdered: string[] = [];
+      if (newMainUrl) allOrdered.push(newMainUrl);
+      for (const gUrl of extraGalleryUrls) {
+        if (!allOrdered.includes(gUrl)) allOrdered.push(gUrl);
+      }
+
       const created = await db.product.create({
         data: {
           ...data,
-          images: { create: savedUrls.map((url, idx) => ({ url, alt: data.name, sortOrder: idx })) },
+          images: {
+            create: allOrdered.map((url, idx) => ({
+              url,
+              alt: idx === 0 ? `${restFields.name} — main image` : `${restFields.name} — view ${idx + 1}`,
+              sortOrder: idx,
+            })),
+          },
         },
       });
       productId = created.id;
       await audit(admin.id, "PRODUCT_CREATED", "Product", productId, { name: created.name, pricePence });
     }
   } catch {
-    await Promise.all(savedUrls.map(deleteImage));
+    await Promise.all(newlyUploadedFiles.map(deleteImage));
     return { error: "Could not save product. Make sure the slug and SKU are unique." };
   }
 
@@ -420,11 +516,42 @@ export async function saveProductAction(_prev: ActionState, fd: FormData): Promi
   redirect(`/admin/products/${productId}?saved=1`);
 }
 
+export async function setMainProductImageAction(imageId: string, productId: string): Promise<void> {
+  const admin = await requireAdmin({ roles: MANAGERS });
+  const imgs = await db.productImage.findMany({
+    where: { productId },
+    orderBy: { sortOrder: "asc" },
+  });
+  const target = imgs.find((i) => i.id === imageId);
+  if (!target) return;
+
+  const reordered = [target, ...imgs.filter((i) => i.id !== imageId)];
+  await db.$transaction(
+    reordered.map((img, idx) =>
+      db.productImage.update({
+        where: { id: img.id },
+        data: { sortOrder: idx },
+      }),
+    ),
+  );
+  await audit(admin.id, "PRODUCT_MAIN_IMAGE_SET", "Product", productId, { imageId });
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath(`/admin/products/${productId}`);
+}
+
 export async function deleteProductImageAction(imageId: string, productId: string): Promise<void> {
   const admin = await requireAdmin({ roles: MANAGERS });
   const img = await db.productImage.delete({ where: { id: imageId } }).catch(() => null);
   if (img) {
-    await deleteImage(img.url);
+    // Only delete underlying /media/* file if no other product or category references it
+    const [otherProdRefs, otherCatRefs] = await Promise.all([
+      db.productImage.count({ where: { url: img.url } }),
+      db.category.count({ where: { image: img.url } }),
+    ]);
+    if (otherProdRefs === 0 && otherCatRefs === 0) {
+      await deleteImage(img.url);
+    }
     await audit(admin.id, "PRODUCT_IMAGE_DELETED", "Product", productId, { imageId });
   }
   revalidatePath(`/admin/products/${productId}`);
@@ -435,7 +562,15 @@ export async function deleteProductAction(id: string): Promise<ActionState> {
   const product = await db.product.findUnique({ where: { id }, include: { images: true } });
   if (!product) return { error: "Product not found." };
   await db.product.delete({ where: { id } });
-  await Promise.all(product.images.map((i) => deleteImage(i.url)));
+  for (const img of product.images) {
+    const [otherProdRefs, otherCatRefs] = await Promise.all([
+      db.productImage.count({ where: { url: img.url } }),
+      db.category.count({ where: { image: img.url } }),
+    ]);
+    if (otherProdRefs === 0 && otherCatRefs === 0) {
+      await deleteImage(img.url);
+    }
+  }
   await audit(admin.id, "PRODUCT_DELETED", "Product", id, { name: product.name, sku: product.sku });
   revalidatePath("/");
   revalidatePath("/shop");

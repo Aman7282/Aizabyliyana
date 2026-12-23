@@ -61,6 +61,11 @@ async function run() {
       console.log("[db:setup] Tables created successfully.");
     } else {
       console.log("[db:setup] MySQL tables already exist.");
+      const cols: any[] = await conn.query("SHOW COLUMNS FROM `Product` LIKE 'faqs'");
+      if (cols.length === 0) {
+        console.log("[db:setup] Adding `faqs` JSON column to `Product`...");
+        await conn.query("ALTER TABLE `Product` ADD COLUMN `faqs` JSON NULL AFTER `metaDescription`");
+      }
     }
   } finally {
     await conn.end();

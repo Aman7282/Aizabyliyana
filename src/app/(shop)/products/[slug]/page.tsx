@@ -124,15 +124,27 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const onSale = product.compareAtPence && product.compareAtPence > price;
   const priceFormatted = formatGBP(price);
 
-  const productFaqs = buildProductFaqs({
-    name: product.name,
-    fabric: product.fabric,
-    color: product.color,
-    workType: product.workType,
-    categoryName: product.category.name,
-    priceFormatted,
-    allowCustomStitching: product.allowCustomStitching,
-  });
+  const customAdminFaqs: FaqItem[] = Array.isArray(product.faqs)
+    ? product.faqs
+        .filter(
+          (item): item is { q: string; a: string } =>
+            Boolean(item) && typeof item === "object" && typeof (item as any).q === "string" && typeof (item as any).a === "string",
+        )
+        .map((item) => ({ q: item.q, a: item.a }))
+    : [];
+
+  const productFaqs =
+    customAdminFaqs.length > 0
+      ? customAdminFaqs
+      : buildProductFaqs({
+          name: product.name,
+          fabric: product.fabric,
+          color: product.color,
+          workType: product.workType,
+          categoryName: product.category.name,
+          priceFormatted,
+          allowCustomStitching: product.allowCustomStitching,
+        });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 md:px-8 space-y-16">

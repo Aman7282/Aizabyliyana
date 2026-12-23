@@ -90,6 +90,7 @@ CREATE TABLE `Product` (
     `isFeatured` BOOLEAN NOT NULL DEFAULT false,
     `metaTitle` VARCHAR(255) NULL,
     `metaDescription` TEXT NULL,
+    `faqs` JSON NULL,
     `categoryId` VARCHAR(191) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,

@@ -113,6 +113,7 @@ model Product {
   isFeatured       Boolean        @default(false)
   metaTitle        String?        @db.VarChar(255)
   metaDescription  String?        @db.Text
+  faqs             Json?          // Custom admin-authored [{ q: string, a: string }] FAQs
   categoryId       String
   category         Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images           ProductImage[]
