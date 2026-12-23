@@ -12,3 +12,4 @@ storage/uploads/*
 next-env.d.ts
 *.tsbuildinfo
 src/generated
+.vscode

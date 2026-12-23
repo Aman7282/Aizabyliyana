@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import bcrypt from "bcryptjs";
+import catalogImages from "./catalog-images.json";
 import { PrismaClient } from "../src/generated/prisma/client";
 
 const connectionString = process.env.DATABASE_URL;
@@ -220,12 +221,15 @@ const PRODUCTS = [
 ];
 
 async function main() {
+  const imageMap = catalogImages as Record<string, string[]>;
+
   const pureSilk = await db.category.upsert({
     where: { slug: "pure-silk" },
     update: {},
     create: {
       name: "Pure Silk",
       slug: "pure-silk",
+      image: "/images/catalog/zar-e-noor-1.webp",
       description: "High-grade pure silk suits with refined handwork, smooth drape and timeless Pakistani elegance.",
       metaTitle: "Pure Silk Pakistani Suits UK",
       metaDescription: "Shop hand-embellished pure silk Pakistani suits by Aiza by Liyaana in Manchester, UK.",
@@ -233,6 +237,9 @@ async function main() {
       isActive: true,
     },
   });
+  if (!pureSilk.image) {
+    await db.category.update({ where: { id: pureSilk.id }, data: { image: "/images/catalog/zar-e-noor-1.webp" } });
+  }
 
   const sheeshaSilk = await db.category.upsert({
     where: { slug: "pure-sheesha-silk" },
@@ -240,6 +247,7 @@ async function main() {
     create: {
       name: "Pure Sheesha Silk",
       slug: "pure-sheesha-silk",
+      image: "/images/catalog/jahan-ara-1.webp",
       description: "Luminous pure sheesha silk ensembles adorned with pulse work, dabka, cut dana, pearls and Swarovski crystals.",
       metaTitle: "Pure Sheesha Silk Suits UK",
       metaDescription: "Explore luxury pure sheesha silk Pakistani suits with custom stitching and UK delivery.",
@@ -247,6 +255,9 @@ async function main() {
       isActive: true,
     },
   });
+  if (!sheeshaSilk.image) {
+    await db.category.update({ where: { id: sheeshaSilk.id }, data: { image: "/images/catalog/jahan-ara-1.webp" } });
+  }
 
   const catMap: Record<string, string> = {
     "pure-silk": pureSilk.id,
@@ -254,7 +265,7 @@ async function main() {
   };
 
   for (const p of PRODUCTS) {
-    await db.product.upsert({
+    const product = await db.product.upsert({
       where: { slug: p.slug },
       update: {},
       create: {
@@ -279,6 +290,19 @@ async function main() {
         metaDescription: p.shortDescription,
       },
     });
+
+    const existingImages = await db.productImage.count({ where: { productId: product.id } });
+    const urls = imageMap[p.slug] || [];
+    if (existingImages === 0 && urls.length > 0) {
+      await db.productImage.createMany({
+        data: urls.map((url, idx) => ({
+          productId: product.id,
+          url,
+          alt: `${p.name} — view ${idx + 1}`,
+          sortOrder: idx,
+        })),
+      });
+    }
   }
 
   // Optional initial SUPER_ADMIN account when ADMIN_EMAIL and ADMIN_PASSWORD are provided
