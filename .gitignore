@@ -6,6 +6,7 @@ out
 .env.production
 .env.*.local
 *.env
+prisma/hostinger-mysql-full.sql
 prisma/*.db*
 storage/uploads/*
 !storage/uploads/.gitkeep

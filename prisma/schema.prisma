@@ -24,7 +24,7 @@ model AdminUser {
   passwordHash String
   role         Role      @default(STAFF)
   isActive     Boolean   @default(true)
-  totpSecret   String? // AES-256-GCM encrypted
+  totpSecret   String?   @db.Text // AES-256-GCM encrypted
   totpEnabled  Boolean   @default(false)
   failedLogins Int       @default(0)
   lockedUntil  DateTime?
@@ -42,7 +42,7 @@ model Session {
   userId     String
   user       AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
   ip         String?
-  userAgent  String?
+  userAgent  String?   @db.Text
   createdAt  DateTime  @default(now())
   lastSeenAt DateTime  @default(now())
   expiresAt  DateTime
@@ -80,10 +80,10 @@ model Category {
   id              String     @id @default(cuid())
   name            String
   slug            String     @unique
-  description     String?
-  image           String?
-  metaTitle       String?
-  metaDescription String?
+  description     String?    @db.Text
+  image           String?    @db.VarChar(500)
+  metaTitle       String?    @db.VarChar(255)
+  metaDescription String?    @db.Text
   isActive        Boolean    @default(true)
   sortOrder       Int        @default(0)
   createdAt       DateTime   @default(now())
@@ -96,23 +96,23 @@ model Product {
   name             String
   slug             String         @unique
   sku              String         @unique
-  shortDescription String?
-  description      String?
-  fabric           String?
-  color            String?
-  workType         String?
-  careInstructions String?
-  videoUrl         String?
+  shortDescription String?        @db.Text
+  description      String?        @db.Text
+  fabric           String?        @db.VarChar(255)
+  color            String?        @db.VarChar(255)
+  workType         String?        @db.Text
+  careInstructions String?        @db.Text
+  videoUrl         String?        @db.VarChar(500)
   pricePence       Int
   compareAtPence   Int?
   stock            Int            @default(0)
-  sizes                String         @default("[]") // JSON array of size labels
+  sizes                String         @default("[]") @db.Text // JSON array of size labels
   allowCustomStitching Boolean    @default(true)
   stitchingFeePence    Int        @default(0)
   isActive         Boolean        @default(true)
   isFeatured       Boolean        @default(false)
-  metaTitle        String?
-  metaDescription  String?
+  metaTitle        String?        @db.VarChar(255)
+  metaDescription  String?        @db.Text
   categoryId       String
   category         Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images           ProductImage[]
@@ -128,8 +128,8 @@ model ProductImage {
   id        String  @id @default(cuid())
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  url       String
-  alt       String?
+  url       String  @db.VarChar(500)
+  alt       String? @db.VarChar(255)
   sortOrder Int     @default(0)
 
   @@index([productId])
@@ -186,8 +186,8 @@ model Order {
   paymentRef     String?
   stripeSessionId String?      @unique
   paypalOrderId  String?       @unique
-  customerNote   String?
-  adminNote      String?
+  customerNote   String?       @db.Text
+  adminNote      String?       @db.Text
   marketingOptIn Boolean       @default(false)
   trackingNumber String?
   anonymisedAt   DateTime?
@@ -220,8 +220,8 @@ model ContactMessage {
   name      String
   email     String
   phone     String?
-  subject   String
-  message   String
+  subject   String   @db.VarChar(255)
+  message   String   @db.Text
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 }
@@ -229,6 +229,6 @@ model ContactMessage {
 model NewsletterSubscriber {
   id          String   @id @default(cuid())
   email       String   @unique
-  consentText String // what the user agreed to (PECR / UK GDPR evidence)
+  consentText String   @db.Text // what the user agreed to (PECR / UK GDPR evidence)
   createdAt   DateTime @default(now())
 }
