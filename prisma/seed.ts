@@ -3,12 +3,13 @@ import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import bcrypt from "bcryptjs";
 import catalogImages from "./catalog-images.json";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { parseMysqlConfig } from "../src/lib/db";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
   throw new Error("DATABASE_URL must be configured with a MySQL connection string.");
 }
-const adapter = new PrismaMariaDb(connectionString);
+const adapter = new PrismaMariaDb(parseMysqlConfig(connectionString));
 const db = new PrismaClient({ adapter });
 
 const CARE = [

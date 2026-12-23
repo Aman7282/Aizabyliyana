@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { parseMysqlConfig } from "../src/lib/db";
 
 async function main() {
   const email = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
@@ -19,7 +20,7 @@ async function main() {
   if (!connectionString) {
     throw new Error("DATABASE_URL must be configured with a MySQL connection string.");
   }
-  const adapter = new PrismaMariaDb(connectionString);
+  const adapter = new PrismaMariaDb(parseMysqlConfig(connectionString));
   const db = new PrismaClient({ adapter });
   try {
     const hash = await bcrypt.hash(password, 12);
