@@ -49,5 +49,7 @@ export async function deleteImage(url: string | null | undefined): Promise<void>
   if (!url || !url.startsWith("/media/")) return;
   const name = url.slice("/media/".length);
   if (!MEDIA_NAME_RE.test(name)) return;
+  const { db } = await import("@/lib/db");
+  if (await db.blogPost.findFirst({ where: { OR: [{ cover: url }, { socialImage: url }] }, select: { id: true } })) return;
   await fs.unlink(path.join(UPLOAD_DIR, name)).catch(() => {});
 }

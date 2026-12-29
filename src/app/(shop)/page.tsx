@@ -267,7 +267,7 @@ export default async function HomePage() {
             description:
               "Manchester-based luxury Pakistani fashion house offering custom-made pure silk and pure sheesha silk dresses handcrafted in Pakistan and delivered across the UK.",
             url: site.url,
-            logo: `${site.url}/images/logo.png`,
+            logo: `${site.url}/images/aiza-studio.svg`,
             image: `${site.url}/images/hero-jahan-ara.webp`,
             telephone: site.phone,
             email: site.email,

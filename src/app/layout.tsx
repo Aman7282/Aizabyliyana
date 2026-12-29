@@ -27,9 +27,9 @@ export const metadata: Metadata = {
     "wedding guest Pakistani dress",
     "Aiza by Liyaana",
   ],
-  openGraph: { type: "website", siteName: site.name, locale: "en_GB", images: ["/images/og-default.png"] },
+  openGraph: { type: "website", siteName: site.name, locale: "en_GB", images: ["/images/aiza-social.png"] },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/images/favicon.png", apple: "/images/favicon.png" },
+  icons: { icon: "/images/aiza-icon.svg", apple: "/images/aiza-icon.png" },
   formatDetection: { telephone: false },
 };
 

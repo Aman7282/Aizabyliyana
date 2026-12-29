@@ -18,7 +18,7 @@ export default async function AdminLoginPage() {
     <main className="min-h-screen bg-[#f6f3ee] flex items-center justify-center px-4">
       <div className="w-full max-w-md admin-card p-8 space-y-6 shadow-sm">
         <div className="flex flex-col items-center text-center gap-2">
-          <Image src="/images/logo.png" alt="Aiza by Liyaana" width={140} height={72} className="h-14 w-auto" />
+          <Image src="/images/aiza-studio.svg" alt="Aiza's Studio by ZS" width={160} height={96} className="h-14 w-auto" />
           <h1 className="font-display text-3xl mt-1">Admin Portal</h1>
           <p className="text-xs text-muted uppercase tracking-widest">Protected · 2FA &amp; Audit Logged</p>
         </div>

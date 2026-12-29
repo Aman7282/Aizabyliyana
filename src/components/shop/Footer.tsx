@@ -29,8 +29,8 @@ export function Footer() {
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4 md:px-8">
         <div>
-          <div className="inline-block bg-white p-2">
-            <Image src="/images/logo.png" alt="Aiza by Liyaana" width={130} height={68} className="h-12 w-auto" />
+          <div className="inline-block">
+            <Image src="/images/aiza-studio.svg" alt="Aiza's Studio by ZS" width={160} height={96} className="h-16 w-auto" />
           </div>
           <p className="mt-5 text-sm leading-relaxed text-white/60">
             Contemporary luxury rooted in Pakistani heritage — Eastern artistry with Western refinement. Designed in Manchester.

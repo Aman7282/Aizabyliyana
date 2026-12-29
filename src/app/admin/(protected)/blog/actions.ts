@@ -8,6 +8,28 @@ import { audit } from "@/lib/audit";
 import { slugify, SLUG_RE } from "@/lib/slug";
 import { saveImage, deleteImage, UploadError } from "@/lib/upload";
 import { site } from "@/lib/site";
+import { getWebsiteMediaLibrary } from "@/lib/media-library";
+
+export async function changeCategory(previous: string, value: string) {
+  const admin = await requireAdmin({ roles: MANAGERS });
+  const name = value.trim();
+  if ((!previous && !name) || name.length > 191) return "Enter a category name up to 191 characters.";
+  try {
+    await db.$transaction(async tx => {
+      if (!previous) return tx.blogCategory.create({ data: { name } });
+      const where = { name: previous };
+      if (name) await tx.blogCategory.update({ where, data: { name } });
+      else await tx.blogCategory.delete({ where });
+      await tx.blogPost.updateMany({ where: { category: previous }, data: { category: name } });
+    });
+  } catch {
+    return "Could not save. Check for a duplicate category and refresh the list.";
+  }
+  await audit(admin.id, "BLOG_CATEGORY_CHANGED", "BlogCategory", previous || name, { previous, name });
+  revalidatePath("/admin/blog");
+  revalidatePath("/blog", "layout");
+  return "";
+}
 
 export async function deletePost(id: string) {
   const admin = await requireAdmin({ roles: MANAGERS });
@@ -50,8 +72,14 @@ export async function savePost(id: string, form: FormData) {
   const existing = await db.blogPost.findUnique({ where: { slug }, select: { id: true } });
   if (existing && existing.id !== id) return "That slug is already in use.";
   const uploaded: string[] = [];
+  const choices = [read("library-cover"), read("library-socialImage")].filter(Boolean);
+  if (choices.length) {
+    const urls = new Set((await getWebsiteMediaLibrary()).map(item => item.url));
+    if (choices.some(url => !urls.has(url))) return "Select an available website image.";
+  }
   async function image(key: "cover" | "socialImage") {
     const file = form.get(key);
+    if (read("library-" + key)) return read("library-" + key);
     if (!(file instanceof File && file.size)) return form.has("remove-" + key) ? null : old?.[key] ?? null;
     const url = await saveImage(file);
     uploaded.push(url);
@@ -69,7 +97,13 @@ export async function savePost(id: string, form: FormData) {
       canonical: canonical === site.url + "/blog/" + slug ? "" : canonical,
       noIndex: form.has("noIndex"), publishedAt: publish ? old?.publishedAt ?? new Date() : null,
     };
-    saved = old ? await db.blogPost.update({ where: { id }, data }) : await db.blogPost.create({ data });
+    saved = await db.$transaction(async tx => {
+      if (data.category) {
+        const name = data.category;
+        data.category = (await tx.blogCategory.upsert({ where: { name }, create: { name }, update: {} })).name;
+      }
+      return old ? tx.blogPost.update({ where: { id }, data }) : tx.blogPost.create({ data });
+    });
   } catch (error) {
     await Promise.allSettled(uploaded.map(deleteImage));
     return error instanceof UploadError ? error.message : "Could not save article. Check field lengths and slug availability.";

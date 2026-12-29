@@ -21,7 +21,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
           "@type": "Organization",
           name: site.name,
           url: site.url,
-          logo: `${site.url}/images/logo.png`,
+          logo: `${site.url}/images/aiza-studio.svg`,
           email: site.email,
           telephone: site.phone,
           address: { "@type": "PostalAddress", addressLocality: "Manchester", addressCountry: "GB" },

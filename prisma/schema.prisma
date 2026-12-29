@@ -7,6 +7,10 @@ datasource db {
   provider = "mysql"
 }
 
+model BlogCategory {
+  name String @id
+}
+
 model BlogPost {
   id String @id @default(cuid())
   title String @db.VarChar(250)

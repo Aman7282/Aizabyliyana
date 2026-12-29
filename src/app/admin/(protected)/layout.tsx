@@ -35,8 +35,8 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
     <div className="min-h-screen bg-[#f6f3ee] flex flex-col lg:flex-row">
       <aside className="w-full lg:w-64 bg-[#141414] text-white flex flex-col justify-between p-6">
         <div>
-          <Link href="/admin" className="inline-block bg-white px-3 py-1.5 rounded mb-8">
-            <Image src="/images/logo.png" alt="Aiza by Liyaana" width={110} height={56} className="h-9 w-auto" />
+          <Link href="/admin" className="inline-block mb-8">
+            <Image src="/images/aiza-studio.svg" alt="Aiza's Studio by ZS" width={160} height={96} className="h-16 w-auto" />
           </Link>
           <nav aria-label="Admin" className="space-y-1 text-sm">
             {links.map((l) => (

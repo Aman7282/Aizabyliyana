@@ -96,7 +96,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: `${site.url}/products/${p.slug}`,
       type: "website",
       locale: "en_GB",
-      images: p.images[0]?.url ? [p.images[0].url] : ["/images/og-default.png"],
+      images: p.images[0]?.url ? [p.images[0].url] : ["/images/aiza-social.png"],
     },
   };
 }

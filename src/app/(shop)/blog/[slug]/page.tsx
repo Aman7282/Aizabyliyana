@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await article((await params).slug);
   const title = p.seoTitle || p.title;
   const description = p.seoDescription || p.description;
-  const images = [site.url + (p.socialImage || p.cover || "/images/og-default.png")];
+  const images = [site.url + (p.socialImage || p.cover || "/images/aiza-social.png")];
   return {
     title: p.seoTitle ? { absolute: title } : title, description, keywords: p.keywords,
     authors: [{ name: p.author }], alternates: { canonical: p.url },

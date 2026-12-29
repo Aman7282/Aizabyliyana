@@ -70,6 +70,7 @@ async function run() {
     const blogMigration = path.join(process.cwd(), "prisma/migrations/20261229000000_blog/migration.sql");
     await conn.query(fs.readFileSync(blogMigration, "utf8"));
     console.log("[db:setup] BlogPost table ready.");
+    await conn.query(fs.readFileSync(path.join(process.cwd(), "prisma/migrations/20261229010000_blog_categories/migration.sql"), "utf8"));
   } finally {
     await conn.end();
   }

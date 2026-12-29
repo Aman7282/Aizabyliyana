@@ -18,8 +18,8 @@ export async function Header() {
         Free UK delivery on orders over {formatGBP(shippingConfig.freeThresholdPence)} · Designed in Manchester
       </div>
       <HeaderClient categories={categories}>
-        <Link href="/" aria-label="Aiza by Liyaana — home" className="block">
-          <Image src="/images/logo.png" alt="Aiza by Liyaana" width={150} height={78} priority className="h-14 w-auto md:h-16" />
+        <Link href="/" aria-label="Aiza's Studio by ZS home" className="block">
+          <Image src="/images/aiza-studio.svg" alt="Aiza's Studio by ZS" width={160} height={96} priority className="h-14 w-auto md:h-16" />
         </Link>
       </HeaderClient>
     </header>

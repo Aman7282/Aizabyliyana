@@ -4,8 +4,12 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import type { BlogPost } from "@/generated/prisma/client";
 import { savePost } from "./actions";
+import ImageField from "./ImageField";
+import type { MediaLibraryItem } from "@/lib/media-library";
 
-export default function Editor({ post, author }: { post: BlogPost | null; author: string }) {
+export default function Editor({ post, author, categories, library }: {
+  post: BlogPost | null; author: string; categories: string[]; library: MediaLibraryItem[];
+}) {
   const [schema, setSchema] = useState(post?.schemaJson ?? "");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -20,13 +24,7 @@ export default function Editor({ post, author }: { post: BlogPost | null; author
     </label>;
   }
   function upload(name: "cover" | "socialImage", label: string) {
-    return <div>
-      {post?.[name] && <div className="flex gap-3 items-center mb-2">
-        <img src={post[name]} alt={label} className="w-24 h-20 object-cover rounded"/>
-        <label><input type="checkbox" name={"remove-" + name}/> Remove</label>
-      </div>}
-      <label>{label}<input className={style} name={name} type="file" accept="image/jpeg,image/png,image/webp"/></label>
-    </div>;
+    return <ImageField name={name} label={label} initial={post?.[name]} library={library}/>;
   }
   return <form className="max-w-4xl mx-auto space-y-5 text-sm" onSubmit={event => {
     event.preventDefault();
@@ -39,7 +37,14 @@ export default function Editor({ post, author }: { post: BlogPost | null; author
     <section className={panel}>
       {field("title", "Article title *", 0, 250)}
       {field("slug", "URL slug · leave blank to generate from title", 0, 80)}
-      <div className="grid sm:grid-cols-2 gap-4">{field("author","Author")}{field("category","Category")}</div>
+      <div className="grid sm:grid-cols-2 gap-4">
+        {field("author","Author")}
+        <label>Blog category
+          <input className={style} name="category" list="blog-categories" maxLength={191}
+            defaultValue={post?.category} placeholder="Choose or type a new category"/>
+          <datalist id="blog-categories">{categories.map(c => <option key={c} value={c}/>)}</datalist>
+        </label>
+      </div>
       {field("tags","Tags and keywords · comma separated", 0, 1000)}
       {field("description","Short description for the blog listing", 3, 1500)}
       {field("body","Article · separate paragraphs with blank lines and start section headings with ## followed by a space", 16, 200000)}
