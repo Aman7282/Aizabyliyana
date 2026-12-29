@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import "dotenv/config";
+import { publishWeddingGuides } from "./wedding-guides";
 
 const require = createRequire(import.meta.url);
 const mariadb = require("mariadb");
@@ -71,6 +72,7 @@ async function run() {
     await conn.query(fs.readFileSync(blogMigration, "utf8"));
     console.log("[db:setup] BlogPost table ready.");
     await conn.query(fs.readFileSync(path.join(process.cwd(), "prisma/migrations/20261229010000_blog_categories/migration.sql"), "utf8"));
+    await publishWeddingGuides(conn);
   } finally {
     await conn.end();
   }

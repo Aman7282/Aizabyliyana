@@ -45,8 +45,9 @@ export default async function Article({ params }: Props) {
     "@context": "https://schema.org", "@type": "BlogPosting",
     headline: p.title, description: p.description, mainEntityOfPage: p.url,
     image: p.cover ? site.url + p.cover : undefined,
-    author: { "@type": "Person", name: p.author },
-    publisher: { "@type": "Organization", name: site.name, url: site.url },
+    author: { "@type": p.author === "Aiza’s Studio by ZS" ? "Organization" : "Person", name: p.author },
+    publisher: { "@type": "Organization", name: "Aiza’s Studio by ZS", url: site.url, logo: site.url + "/images/aiza-studio.svg" },
+    inLanguage: "en-GB", url: p.url,
     datePublished: p.published, dateModified: p.modified,
     articleSection: p.category || undefined, keywords: p.keywords,
   });

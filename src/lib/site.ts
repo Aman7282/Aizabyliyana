@@ -1,3 +1,7 @@
+const configuredUrl = process.env.SITE_URL?.trim();
+const productionFallback = process.env.NODE_ENV === "production" &&
+  (!configuredUrl || /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(configuredUrl));
+
 export const site = {
   name: "Aiza by Liyaana",
   shortName: "Aiza",
@@ -5,7 +9,7 @@ export const site = {
   motto: "Where Culture Meets Elegance",
   description:
     "Aiza by Liyaana is a Manchester-based luxury label blending Pakistani heritage with Western refinement. Shop hand-embellished pure silk and sheesha silk suits, ready-to-wear or custom stitched to your measurements, with UK delivery.",
-  url: (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
+  url: productionFallback ? "https://aizabyliyaana.co.uk" : (configuredUrl || "http://localhost:3000").replace(/\/$/, ""),
   email: "support@aizabyliyaana.co.uk",
   phone: "+44 7583 864731",
   phoneHref: "tel:+447583864731",

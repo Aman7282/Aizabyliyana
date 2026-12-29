@@ -27,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const [categories, products, posts] = await Promise.all([
+    const [posts, categories, products] = await Promise.all([
       db.blogPost.findMany({
         where: { publishedAt: { not: null }, noIndex: false, canonical: "" },
         select: { slug: true, updatedAt: true },
