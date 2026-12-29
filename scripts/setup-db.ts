@@ -67,6 +67,9 @@ async function run() {
         await conn.query("ALTER TABLE `Product` ADD COLUMN `faqs` JSON NULL AFTER `metaDescription`");
       }
     }
+    const blogMigration = path.join(process.cwd(), "prisma/migrations/20261229000000_blog/migration.sql");
+    await conn.query(fs.readFileSync(blogMigration, "utf8"));
+    console.log("[db:setup] BlogPost table ready.");
   } finally {
     await conn.end();
   }

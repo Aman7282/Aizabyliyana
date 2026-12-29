@@ -43,6 +43,7 @@ export function Footer() {
             <li><Link href="/shop" className="hover:text-white">Shop All</Link></li>
             <li><Link href="/collections" className="hover:text-white">Collections</Link></li>
             <li><Link href="/about-us" className="hover:text-white">Our Story</Link></li>
+            <li><Link href="/blog" className="hover:text-white">Blog</Link></li>
             <li><Link href="/size-guide" className="hover:text-white">Size Guide</Link></li>
             <li><Link href="/faq" className="hover:text-white">FAQs</Link></li>
           </ul>

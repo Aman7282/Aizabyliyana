@@ -18,6 +18,7 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/orders", label: "Orders" },
     { href: "/admin/products", label: "Products" },
+    ...(admin.role !== "STAFF" ? [{ href: "/admin/blog", label: "Blog" }] : []),
     { href: "/admin/categories", label: "Categories" },
     { href: "/admin/messages", label: "Messages" },
     { href: "/admin/subscribers", label: "Subscribers" },

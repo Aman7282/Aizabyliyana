@@ -1,0 +1,84 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
+import { requireAdmin, MANAGERS } from "@/lib/auth";
+import { audit } from "@/lib/audit";
+import { slugify, SLUG_RE } from "@/lib/slug";
+import { saveImage, deleteImage, UploadError } from "@/lib/upload";
+import { site } from "@/lib/site";
+
+export async function deletePost(id: string) {
+  const admin = await requireAdmin({ roles: MANAGERS });
+  const post = await db.blogPost.delete({
+    where: { id },
+    select: { slug: true },
+  });
+  await audit(admin.id, "BLOG_DELETED", "BlogPost", id, { slug: post.slug });
+  revalidatePath("/admin/blog");
+  revalidatePath("/blog");
+  revalidatePath("/blog/" + post.slug);
+  revalidatePath("/sitemap.xml");
+}
+
+export async function savePost(id: string, form: FormData) {
+  const admin = await requireAdmin({ roles: MANAGERS });
+  const old = id ? await db.blogPost.findUnique({ where: { id } }) : null;
+  if (id && !old) return "Article no longer exists.";
+  const read = (key: string) => String(form.get(key) ?? "").trim();
+  const title = read("title"), author = read("author"), body = read("body");
+  const description = read("description"), alt = read("alt");
+  const slug = read("slug") || slugify(title).replace(/-$/, "");
+  const publish = read("status") === "published";
+  if (!title || title.length > 250) return "Enter a title up to 250 characters.";
+  if (!SLUG_RE.test(slug) || slug.length > 80) return "Use lowercase letters, numbers and single hyphens in the slug.";
+  if (publish && (!body || !author || !description)) return "Add an author, description and article before publishing.";
+  if ([author, alt, read("category")].some(value => value.length > 191) || read("seoTitle").length > 250)
+    return "Shorten the author, category, alt text or SEO title.";
+  const canonical = read("canonical");
+  if (canonical && (!URL.canParse(canonical) || !/^https?:\/\//i.test(canonical))) return "Enter an absolute HTTP or HTTPS canonical URL.";
+  const schemaJson = read("schemaJson");
+  if (schemaJson) {
+    try {
+      const schema = JSON.parse(schemaJson);
+      if (!["Article", "BlogPosting", "NewsArticle"].includes(schema["@type"]) ||
+          !["https://schema.org", "https://schema.org/"].includes(schema["@context"]))
+        return "Use https://schema.org as @context and Article, NewsArticle or BlogPosting as @type.";
+    } catch { return "Invalid schema. Paste a JSON object without script tags."; }
+  }
+  const existing = await db.blogPost.findUnique({ where: { slug }, select: { id: true } });
+  if (existing && existing.id !== id) return "That slug is already in use.";
+  const uploaded: string[] = [];
+  async function image(key: "cover" | "socialImage") {
+    const file = form.get(key);
+    if (!(file instanceof File && file.size)) return form.has("remove-" + key) ? null : old?.[key] ?? null;
+    const url = await saveImage(file);
+    uploaded.push(url);
+    return url;
+  }
+  let saved;
+  try {
+    const cover = await image("cover");
+    if (publish && cover && !alt) throw new UploadError("Add cover image alt text before publishing.");
+    const socialImage = await image("socialImage");
+    const data = {
+      title, slug, author, description, body, cover, alt, socialImage, schemaJson,
+      category: read("category"), tags: read("tags"), caption: read("caption"),
+      seoTitle: read("seoTitle"), seoDescription: read("seoDescription"),
+      canonical: canonical === site.url + "/blog/" + slug ? "" : canonical,
+      noIndex: form.has("noIndex"), publishedAt: publish ? old?.publishedAt ?? new Date() : null,
+    };
+    saved = old ? await db.blogPost.update({ where: { id }, data }) : await db.blogPost.create({ data });
+  } catch (error) {
+    await Promise.allSettled(uploaded.map(deleteImage));
+    return error instanceof UploadError ? error.message : "Could not save article. Check field lengths and slug availability.";
+  }
+  await audit(admin.id, old ? "BLOG_UPDATED" : "BLOG_CREATED", "BlogPost", saved.id, { slug, publish });
+  revalidatePath("/admin/blog");
+  revalidatePath("/blog");
+  revalidatePath("/blog/" + slug);
+  if (old && old.slug !== slug) revalidatePath("/blog/" + old.slug);
+  revalidatePath("/sitemap.xml");
+  redirect("/admin/blog");
+}

@@ -7,6 +7,31 @@ datasource db {
   provider = "mysql"
 }
 
+model BlogPost {
+  id String @id @default(cuid())
+  title String @db.VarChar(250)
+  slug String @unique
+  description String @db.Text
+  body String @db.LongText
+  author String
+  category String
+  tags String @db.Text
+  cover String?
+  alt String
+  caption String @db.Text
+  socialImage String?
+  seoTitle String @db.VarChar(250)
+  seoDescription String @db.Text
+  canonical String @db.Text
+  noIndex Boolean @default(false)
+  schemaJson String @db.LongText
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([publishedAt])
+}
+
 // ---------------------------------------------------------------------------
 // Admin / security
 // ---------------------------------------------------------------------------

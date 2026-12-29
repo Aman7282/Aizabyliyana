@@ -25,6 +25,7 @@ export function HeaderClient({ categories, children }: { categories: Cat[]; chil
     { href: "/shop", label: "Shop All" },
     ...categories.slice(0, 5).map((c) => ({ href: `/collections/${c.slug}`, label: c.name })),
     { href: "/about-us", label: "Our Story" },
+    { href: "/blog", label: "Blog" },
     { href: "/contact", label: "Contact" },
   ];
 

@@ -8,6 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/shop",
+    "/blog",
     "/collections",
     "/about-us",
     "/contact",
@@ -26,13 +27,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const [categories, products] = await Promise.all([
+    const [categories, products, posts] = await Promise.all([
+      db.blogPost.findMany({
+        where: { publishedAt: { not: null }, noIndex: false, canonical: "" },
+        select: { slug: true, updatedAt: true },
+      }).catch((error) => {
+        console.error("Could not include blog posts in sitemap", error);
+        return [];
+      }),
       db.category.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
       db.product.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
     ]);
 
     return [
       ...staticRoutes,
+      ...posts.map((post) => ({ url: site.url + "/blog/" + post.slug, lastModified: post.updatedAt })),
       ...categories.map((c) => ({
         url: `${site.url}/collections/${c.slug}`,
         lastModified: c.updatedAt,
