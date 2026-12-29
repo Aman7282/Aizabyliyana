@@ -1,0 +1,19 @@
+.body {
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.body > * + * { margin-top: 1.1em; }
+.body h2, .body h3 { line-height: 1.25; font-weight: 500; }
+.body h2 { font-size: 1.9em; }
+.body h3 { font-size: 1.45em; }
+.body strong { font-weight: 700; }
+.body a { color: #761e3e; text-decoration: underline; text-underline-offset: 3px; }
+.body img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+.body ul, .body ol { padding-left: 1.6em; }
+.body ul { list-style: disc; }
+.body ol { list-style: decimal; }
+.body blockquote { border-left: 3px solid #bd9050; padding-left: 1em; font-style: italic; }
+.body :global(.ProseMirror-selectednode) { outline: 3px solid #761e3e; }
+.body[contenteditable] { min-height: 20rem; padding: 1rem; outline: none; }
+.body[contenteditable] img { cursor: pointer; max-height: 24rem; }
+.body[contenteditable] a { cursor: text; }

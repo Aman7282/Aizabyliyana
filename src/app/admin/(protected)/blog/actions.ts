@@ -9,6 +9,18 @@ import { slugify, SLUG_RE } from "@/lib/slug";
 import { saveImage, deleteImage, UploadError } from "@/lib/upload";
 import { site } from "@/lib/site";
 import { getWebsiteMediaLibrary } from "@/lib/media-library";
+import { cleanArticle, richPrefix } from "@/lib/article";
+
+export async function uploadArticleImage(form: FormData) {
+  await requireAdmin({ roles: MANAGERS });
+  const file = form.get("inline");
+  if (!(file instanceof File && file.size)) return { error: "Choose an image first." };
+  try {
+    return { url: await saveImage(file) };
+  } catch (error) {
+    return { error: error instanceof UploadError ? error.message : "Image upload failed." };
+  }
+}
 
 export async function changeCategory(previous: string, value: string) {
   const admin = await requireAdmin({ roles: MANAGERS });
@@ -49,7 +61,12 @@ export async function savePost(id: string, form: FormData) {
   const old = id ? await db.blogPost.findUnique({ where: { id } }) : null;
   if (id && !old) return "Article no longer exists.";
   const read = (key: string) => String(form.get(key) ?? "").trim();
-  const title = read("title"), author = read("author"), body = read("body");
+  const title = read("title"), author = read("author");
+  if (!form.has("body")) return "Wait for the article editor to load.";
+  if (read("body").length > 1000000) return "Article too long. Shorten the content before saving.";
+  const { content, issue, images } = cleanArticle(read("body"));
+  if (issue) return issue;
+  const body = images.length || content.replace(/<[^>]+>|&nbsp;/g, "").trim() ? richPrefix + content : "";
   const description = read("description"), alt = read("alt");
   const slug = read("slug") || slugify(title).replace(/-$/, "");
   const publish = read("status") === "published";
@@ -72,7 +89,7 @@ export async function savePost(id: string, form: FormData) {
   const existing = await db.blogPost.findUnique({ where: { slug }, select: { id: true } });
   if (existing && existing.id !== id) return "That slug is already in use.";
   const uploaded: string[] = [];
-  const choices = [read("library-cover"), read("library-socialImage")].filter(Boolean);
+  const choices = [read("library-cover"), read("library-socialImage"), ...images].filter(Boolean);
   if (choices.length) {
     const urls = new Set((await getWebsiteMediaLibrary()).map(item => item.url));
     if (choices.some(url => !urls.has(url))) return "Select an available website image.";

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import type { BlogPost } from "@/generated/prisma/client";
 import { savePost } from "./actions";
 import ImageField from "./ImageField";
+import ArticleEditor from "./ArticleEditor";
 import type { MediaLibraryItem } from "@/lib/media-library";
 
 export default function Editor({ post, author, categories, library }: {
@@ -47,7 +48,7 @@ export default function Editor({ post, author, categories, library }: {
       </div>
       {field("tags","Tags and keywords · comma separated", 0, 1000)}
       {field("description","Short description for the blog listing", 3, 1500)}
-      {field("body","Article · separate paragraphs with blank lines and start section headings with ## followed by a space", 16, 200000)}
+      <ArticleEditor initial={post?.body ?? ""} library={library}/>
     </section>
     <section className={panel}>
       <h2 className="text-xl">Images</h2>

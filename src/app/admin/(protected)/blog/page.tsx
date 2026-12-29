@@ -6,6 +6,7 @@ import Editor from "./Editor";
 import DeletePost from "./DeletePost";
 import { getWebsiteMediaLibrary } from "@/lib/media-library";
 import Categories from "./Categories";
+import { articleHtml } from "@/lib/article";
 
 export default async function BlogAdmin({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
   const admin = await requireAdmin({ roles: MANAGERS });
@@ -14,7 +15,7 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
   if (edit) {
     const post = edit === "new" ? null : await db.blogPost.findUnique({ where: { id: edit } });
     if (!post && edit !== "new") notFound();
-    return <Editor key={edit} post={post} author={admin.name} categories={categories} library={await getWebsiteMediaLibrary()} />;
+    return <Editor key={edit} post={post && { ...post, body: articleHtml(post.body) }} author={admin.name} categories={categories} library={await getWebsiteMediaLibrary()} />;
   }
   const posts = await db.blogPost.findMany({
     orderBy: { updatedAt: "desc" },

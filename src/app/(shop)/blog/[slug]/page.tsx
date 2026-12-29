@@ -5,6 +5,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { site } from "@/lib/site";
+import { articleHtml } from "@/lib/article";
+import styles from "@/app/article.module.css";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -59,8 +61,6 @@ export default async function Article({ params }: Props) {
       <img src={p.cover} alt={p.alt} className="w-full"/>
       {p.caption && <figcaption className="mt-2 text-sm text-center">{p.caption}</figcaption>}
     </figure>}
-    {p.body.replace(/\r/g, "").split(/\n\s*\n/).map((block, i) =>
-      block.startsWith("## ") ? <h2 key={i} className="text-3xl">{block.slice(3)}</h2> :
-      <p key={i} className="whitespace-pre-line leading-8">{block}</p>)}
+    <div className={styles.body} dangerouslySetInnerHTML={{ __html: articleHtml(p.body) }}/>
   </article>;
 }
