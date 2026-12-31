@@ -10,7 +10,7 @@ export const site = {
   description:
     "Aiza by Liyaana is a Manchester-based luxury label blending Pakistani heritage with Western refinement. Shop hand-embellished pure silk and sheesha silk suits, ready-to-wear or custom stitched to your measurements, with UK delivery.",
   url: productionFallback ? "https://aizastudiobyzs.co.uk" : (configuredUrl || "http://localhost:3000").replace(/\/$/, ""),
-  email: "support@aizabyliyaana.co.uk",
+  email: "support@aizastudiobyzs.co.uk",
   phone: "+44 7583 864731",
   phoneHref: "tel:+447583864731",
   whatsapp: "https://wa.me/447583864731",
