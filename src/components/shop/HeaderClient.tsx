@@ -31,7 +31,7 @@ export function HeaderClient({ categories, children }: { categories: Cat[]; chil
 
   return (
     <>
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 md:px-8">
+      <div className="flex items-center justify-between bg-[#361122] px-4 py-2 text-[#f8e5ce] md:px-[max(2rem,calc(50%_-_38rem))]">
         <div className="flex flex-1 items-center gap-2">
           <button className="p-2 lg:hidden" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}>
             <MenuIcon />
@@ -45,7 +45,7 @@ export function HeaderClient({ categories, children }: { categories: Cat[]; chil
           <Link href="/cart" className="relative p-2" aria-label={`Shopping bag, ${ready ? count : 0} items`}>
             <BagIcon className="h-6 w-6" />
             {ready && count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-maroon text-[10px] text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#f8e5ce] text-[10px] text-[#361122]">
                 {count}
               </span>
             )}

@@ -15,6 +15,7 @@ const jost = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable:
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  verification: { google: "HCWGsYOpqVDdBN1HTIOpnQSQP8YaRXl06T4um4umsR0" },
   title: { default: `${site.name} | ${site.tagline}`, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.name,

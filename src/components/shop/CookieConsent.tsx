@@ -5,6 +5,26 @@ import { useEffect, useState } from "react";
 
 const KEY = "aiza_consent_v1";
 
+function loadTagManager(marketing: boolean) {
+  if (document.getElementById("aiza-gtm")) return;
+  const google = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
+  const queue = (google.dataLayer ??= []);
+  google.gtag = function () {
+    queue.push(arguments);
+  };
+  const ads = marketing ? "granted" : "denied";
+  google.gtag("consent", "default", {
+    analytics_storage: "granted", ad_storage: ads, ad_user_data: ads, ad_personalization: ads,
+  });
+  google.gtag("js", new Date());
+  queue.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const script = document.createElement("script");
+  script.id = "aiza-gtm";
+  script.async = true;
+  script.src = "https://www.googletagmanager.com/gtm.js?id=GTM-WC3S3NJD";
+  document.head.appendChild(script);
+}
+
 /**
  * UK GDPR / PECR cookie notice. This site sets NO non-essential cookies by default.
  * Analytics/marketing scripts must only be loaded when consent.analytics === true.
@@ -17,7 +37,17 @@ export function CookieConsent() {
   const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
-    if (!localStorage.getItem(KEY)) setOpen(true);
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (typeof saved?.analytics !== "boolean") setOpen(true);
+      else {
+        setAnalytics(saved.analytics);
+        setMarketing(saved.marketing === true);
+        if (saved.analytics) loadTagManager(saved.marketing === true);
+      }
+    } catch {
+      setOpen(true);
+    }
     const reopen = () => {
       setPrefs(true);
       setOpen(true);
@@ -30,6 +60,11 @@ export function CookieConsent() {
     localStorage.setItem(KEY, JSON.stringify({ necessary: true, analytics: a, marketing: m, date: new Date().toISOString() }));
     setOpen(false);
     window.dispatchEvent(new Event("aiza:consent-updated"));
+    setAnalytics(a);
+    setMarketing(m);
+    // Unload any previously activated tags when preferences change.
+    if (document.getElementById("aiza-gtm")) window.location.reload();
+    else if (a) loadTagManager(m);
   };
 
   if (!open) return null;
