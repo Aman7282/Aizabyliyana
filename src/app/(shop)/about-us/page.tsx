@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "About Aiza by Liyaana",
   description:
     "Discover the story of Aiza by Liyaana — a Manchester-based luxury fashion label blending Pakistani heritage and artisanal silk craftsmanship with modern Western refinement.",
+  keywords: ["Aiza by Liyaana Manchester", "Pakistani fashion studio Manchester"],
   alternates: { canonical: "/about-us" },
 };
 

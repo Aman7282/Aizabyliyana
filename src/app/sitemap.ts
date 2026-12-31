@@ -1,3 +1,4 @@
+import { productSlug } from "@/lib/product-seo";
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { site } from "@/lib/site";
@@ -21,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/cookie-policy",
   ].map((p) => ({
     url: `${site.url}${p}`,
-    lastModified: new Date(),
+
     changeFrequency: (p === "" || p === "/shop" ? "daily" : "monthly") as "daily" | "monthly",
     priority: p === "" ? 1 : p === "/shop" ? 0.9 : 0.6,
   }));
@@ -49,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.85,
       })),
       ...products.map((p) => ({
-        url: `${site.url}/products/${p.slug}`,
+        url: `${site.url}/products/${productSlug(p.slug)}`,
         lastModified: p.updatedAt,
         changeFrequency: "weekly" as const,
         priority: 0.8,

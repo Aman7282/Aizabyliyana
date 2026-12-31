@@ -1,3 +1,4 @@
+import { productName, productSlug } from "@/lib/product-seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/shop/Breadcrumbs";
@@ -15,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: cat.metaTitle || `${cat.name} Collection`,
     description: cat.metaDescription || cat.description || `Shop ${cat.name} suits by ${site.name}.`,
+    keywords: [cat.name + " suits UK", cat.name + " Pakistani formal wear", "custom stitched " + cat.name + " outfits"],
     alternates: { canonical: `/collections/${cat.slug}` },
   };
 }
@@ -70,8 +72,8 @@ export default async function CollectionDetailPage({ params }: { params: Promise
             itemListElement: category.products.map((p, i) => ({
               "@type": "ListItem",
               position: i + 1,
-              url: `${site.url}/products/${p.slug}`,
-              name: p.name,
+              url: `${site.url}/products/${productSlug(p.slug)}`,
+              name: productName(p),
             })),
           },
         }}

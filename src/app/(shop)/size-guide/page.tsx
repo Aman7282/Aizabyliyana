@@ -5,6 +5,7 @@ import { SHIRT_MEASUREMENTS, TROUSER_MEASUREMENTS, site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Size Guide & How to Measure",
   description: "UK size chart and custom shirt & trouser measurement guide in inches for Aiza by Liyaana suits.",
+  keywords: ["Pakistani suit size guide UK", "kameez and trouser measurements"],
   alternates: { canonical: "/size-guide" },
 };
 

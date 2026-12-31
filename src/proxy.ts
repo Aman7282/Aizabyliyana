@@ -1,3 +1,4 @@
+import { productSlug } from "@/lib/product-seo";
 import { NextResponse, type NextRequest } from "next/server";
 
 const isProd = process.env.NODE_ENV === "production";
@@ -5,6 +6,14 @@ const SESSION_COOKIE = isProd ? "__Host-aiza_sid" : "aiza_sid";
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  const key = pathname.match(/^\/products\/([^/]+)$/)?.[1];
+  if (key && productSlug(key) !== key) {
+    return new NextResponse(null, {
+      status: 308,
+      headers: { Location: "/products/" + productSlug(key) + req.nextUrl.search },
+    });
+  }
 
   // Cheap pre-check for admin area. Real session validation happens server-side in requireAdmin().
   if (pathname.startsWith("/admin") && pathname !== "/admin/login" && !req.cookies.get(SESSION_COOKIE)) {

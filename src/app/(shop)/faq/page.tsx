@@ -7,6 +7,7 @@ import { FAQS, FaqList } from "@/components/shop/FaqList";
 export const metadata: Metadata = {
   title: "Frequently Asked Questions (FAQs)",
   description: "Answers about sizing, custom stitching, UK delivery, payments and returns at Aiza by Liyaana.",
+  keywords: ["Pakistani suit ordering FAQs", "custom stitching and delivery times"],
   alternates: { canonical: "/faq" },
 };
 

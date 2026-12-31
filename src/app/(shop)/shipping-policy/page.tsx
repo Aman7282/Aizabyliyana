@@ -7,6 +7,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Delivery Information",
   description: "UK and international delivery costs, dispatch times and customs information for Aiza by Liyaana.",
+  keywords: ["UK delivery for Pakistani dresses", "silk suit shipping times"],
   alternates: { canonical: "/shipping-policy" },
 };
 

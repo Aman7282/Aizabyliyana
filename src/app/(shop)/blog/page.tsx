@@ -2,7 +2,10 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Blog", alternates: { canonical: "/blog" } };
+export const metadata = { title: "Pakistani Wedding Outfits & Styling Guides",
+  description: "Explore mehndi outfit ideas, wedding guest looks and practical advice on ordering custom Pakistani dresses in the UK.",
+  keywords: ["Pakistani wedding guest outfits UK", "mehndi outfit ideas", "custom dress guides"],
+  alternates: { canonical: "/blog" } };
 
 export default async function Blog({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const { category } = await searchParams;

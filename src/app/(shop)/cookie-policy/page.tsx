@@ -5,6 +5,7 @@ import { CookieSettingsLink } from "@/components/shop/CookieConsent";
 export const metadata: Metadata = {
   title: "Cookie Policy",
   description: "Cookie and local storage disclosure for Aiza by Liyaana in compliance with UK PECR.",
+  keywords: ["Aiza cookie settings", "analytics cookie preferences"],
   alternates: { canonical: "/cookie-policy" },
 };
 

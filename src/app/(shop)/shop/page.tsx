@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Shop All Luxury Pakistani Silk Suits",
   description:
     "Browse the full Aiza by Liyaana collection of hand-embellished pure silk and pure sheesha silk suits with UK delivery and bespoke stitching.",
+  keywords: ["Pakistani silk suits UK", "hand embellished Pakistani dresses", "custom stitched silk suits"],
   alternates: { canonical: "/shop" },
 };
 

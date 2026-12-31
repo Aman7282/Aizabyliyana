@@ -1,3 +1,4 @@
+import { productName, productSlug } from "@/lib/product-seo";
 import { parseSizes } from "@/lib/sizes";
 import Image from "next/image";
 import Link from "next/link";
@@ -23,7 +24,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   const price = product.pricePence + (ready ? 0 : product.stitchingFeePence);
   const onSale = product.compareAtPence && product.compareAtPence > price;
   return (
-    <Link href={`/products/${product.slug}`} className="group block">
+    <Link href={`/products/${productSlug(product.slug)}`} className="group block">
       <div className="relative aspect-[3/4] overflow-hidden bg-sand">
         <Image
           src={img?.url || "/images/placeholder.svg"}
@@ -51,7 +52,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
       </div>
       <div className="pt-4 text-center">
         {product.category && <p className="eyebrow mb-1">{product.category.name}</p>}
-        <h3 className="font-display text-lg leading-snug group-hover:text-maroon">{product.name}</h3>
+        <h3 className="font-display text-lg leading-snug group-hover:text-maroon">{productName(product)}</h3>
         <p className="mt-1 text-sm">
           {onSale && <s className="mr-2 text-muted">{formatGBP(product.compareAtPence!)}</s>}
           <span className={onSale ? "text-maroon" : ""}>{formatGBP(price)}</span>

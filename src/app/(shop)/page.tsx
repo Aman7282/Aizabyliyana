@@ -1,3 +1,4 @@
+import { productName, productSlug } from "@/lib/product-seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -303,8 +304,8 @@ export default async function HomePage() {
             itemListElement: featured.map((p, idx) => ({
               "@type": "ListItem",
               position: idx + 1,
-              url: `${site.url}/products/${p.slug}`,
-              name: p.name,
+              url: `${site.url}/products/${productSlug(p.slug)}`,
+              name: productName(p),
             })),
           },
           {

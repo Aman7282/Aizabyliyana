@@ -7,6 +7,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Contact Us",
   description: `Contact ${site.name} in Manchester, UK for orders, bespoke sizing, delivery questions or customer support.`,
+  keywords: ["Pakistani dress enquiries Manchester", "custom stitching advice UK"],
   alternates: { canonical: "/contact" },
 };
 

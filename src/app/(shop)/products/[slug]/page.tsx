@@ -1,3 +1,4 @@
+import { catalogueSlug, productName, productSlug } from "@/lib/product-seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,38 +63,27 @@ function buildProductFaqs(p: {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = await db.product.findFirst({
-    where: { slug, isActive: true },
+    where: { slug: catalogueSlug(slug), isActive: true },
     include: { category: true, images: { take: 1, orderBy: { sortOrder: "asc" } } },
   });
   if (!p) return { title: "Product not found" };
 
-  const fabric = p.fabric || p.category.name;
-  const color = p.color ? `${p.color} ` : "";
-  const seoTitle =
-    p.metaTitle || `${p.name} — ${color}${fabric} Custom Pakistani Dress UK | Made in Pakistan`;
+  const name = productName(p);
+  const seoTitle = name === p.name ? p.metaTitle || name : name + " UK";
   const seoDesc =
     p.metaDescription ||
-    `${p.shortDescription || `Shop ${p.name} in ${color}${fabric}.`} Handcrafted in Pakistan & delivered from Manchester across the UK. Book custom-stitched to your measurements.`;
+    `${p.shortDescription || `Shop ${p.name} in ${p.fabric || p.category.name}.`} Handcrafted in Pakistan & delivered from Manchester across the UK. Book custom-stitched to your measurements.`;
 
   return {
     title: seoTitle,
     description: seoDesc,
-    keywords: [
-      p.name,
-      `${p.name} Pakistani dress UK`,
-      `${color}${fabric} suit UK`,
-      `custom made Pakistani dress UK`,
-      `Pakistani clothes made in Pakistan UK delivery`,
-      `${p.category.name} Pakistani formal wear`,
-      `bespoke Pakistani wedding guest outfit UK`,
-      `Pakistani Eid silk suit Manchester`,
-      site.name,
-    ],
-    alternates: { canonical: `/products/${p.slug}` },
+    keywords: [name, name + " UK", p.category.name + " Pakistani formal wear",
+      p.allowCustomStitching ? "custom stitched Pakistani outfits UK" : "Pakistani clothing UK"],
+    alternates: { canonical: `/products/${productSlug(p.slug)}` },
     openGraph: {
       title: seoTitle,
       description: seoDesc,
-      url: `${site.url}/products/${p.slug}`,
+      url: `${site.url}/products/${productSlug(p.slug)}`,
       type: "website",
       locale: "en_GB",
       images: p.images[0]?.url ? [p.images[0].url] : ["/images/aiza-social.png"],
@@ -104,7 +94,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await db.product.findFirst({
-    where: { slug, isActive: true },
+    where: { slug: catalogueSlug(slug), isActive: true },
     include: {
       category: true,
       images: { orderBy: { sortOrder: "asc" } },
@@ -152,7 +142,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         items={[
           { name: "Collections", href: "/collections" },
           { name: product.category.name, href: `/collections/${product.category.slug}` },
-          { name: product.name, href: `/products/${product.slug}` },
+          { name: productName(product), href: `/products/${productSlug(product.slug)}` },
         ]}
       />
 
@@ -167,12 +157,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               {product.category.name} · Made in Pakistan · UK Delivery
             </p>
             <h1 className="font-display text-4xl md:text-5xl mt-1">
-              {product.name}
-              {product.color ? (
-                <span className="block text-xl md:text-2xl text-muted font-normal mt-1">
-                  {product.color} {product.fabric || product.category.name} Pakistani Suit
-                </span>
-              ) : null}
+              {productName(product)}
             </h1>
             <p className="mt-3 text-2xl">
               {onSale && <s className="mr-3 text-lg text-muted">{formatGBP(product.compareAtPence!)}</s>}
@@ -193,7 +178,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <AddToBagForm
             product={{
               id: product.id,
-              slug: product.slug,
+              slug: productSlug(product.slug),
               name: product.name,
               image: product.images[0]?.url || "/images/placeholder.svg",
               pricePence: product.pricePence,
@@ -346,8 +331,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           {
             "@context": "https://schema.org",
             "@type": "Product",
-            "@id": `${site.url}/products/${product.slug}#product`,
-            name: `${product.name}${product.color ? ` — ${product.color}` : ""} ${product.fabric || product.category.name} Pakistani Suit`,
+            "@id": `${site.url}/products/${productSlug(product.slug)}#product`,
+            name: productName(product),
             description: product.shortDescription || product.description || undefined,
             sku: product.sku,
             mpn: product.sku,
@@ -360,7 +345,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             brand: { "@type": "Brand", name: site.name },
             offers: {
               "@type": "Offer",
-              url: `${site.url}/products/${product.slug}`,
+              url: `${site.url}/products/${productSlug(product.slug)}`,
               priceCurrency: "GBP",
               price: (price / 100).toFixed(2),
               availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -389,7 +374,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           {
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            "@id": `${site.url}/products/${product.slug}#faq`,
+            "@id": `${site.url}/products/${productSlug(product.slug)}#faq`,
             mainEntity: productFaqs.map((f) => ({
               "@type": "Question",
               name: f.q,

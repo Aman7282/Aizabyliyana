@@ -1,5 +1,6 @@
 "use client";
 
+import { productSlug } from "@/lib/product-seo";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -9,7 +10,7 @@ const SLIDES = [
     eyebrow: "Signature Pure Silk",
     title: "Jahan Ara",
     subtitle: "Hand-embellished pastel pure sheesha silk with pearl detailing and fine silk thread embroidery.",
-    href: "/products/jahan-ara",
+    href: "/products/" + productSlug("jahan-ara"),
     cta: "Explore Jahan Ara",
     image: "/images/hero-jahan-ara.webp",
   },
@@ -17,7 +18,7 @@ const SLIDES = [
     eyebrow: "Festive Edit",
     title: "Feroza",
     subtitle: "Emerald green pure sheesha silk with delicate pulse work, tailored to your measurements.",
-    href: "/products/feroza",
+    href: "/products/" + productSlug("feroza"),
     cta: "Explore Feroza",
     image: "/images/hero-feroza.webp",
   },
@@ -25,7 +26,7 @@ const SLIDES = [
     eyebrow: "Timeless Classics",
     title: "Aabroo",
     subtitle: "Classic black pure silk elegance with bespoke tailoring to your exact measurements.",
-    href: "/products/aabroo",
+    href: "/products/" + productSlug("aabroo"),
     cta: "Explore Aabroo",
     image: "/images/hero-aabroo.webp",
   },

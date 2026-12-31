@@ -1,3 +1,4 @@
+import { productSlug } from "@/lib/product-seo";
 import sanitizeHtml from "sanitize-html";
 import { isValidLibraryImageUrl } from "./media-library";
 
@@ -7,6 +8,13 @@ export function cleanArticle(html: string) {
   let issue = "";
   const images: string[] = [];
   const content = sanitizeHtml(html, {
+    transformTags: {
+      a(tagName, attribs) {
+        const key = attribs.href?.match(/^\/products\/([\w-]+)$/)?.[1];
+        if (key) attribs.href = "/products/" + productSlug(key);
+        return { tagName, attribs };
+      },
+    },
     allowedTags: ["p", "br", "strong", "em", "u", "s", "h2", "h3", "ul", "ol", "li", "blockquote", "a", "img", "hr"],
     allowedAttributes: { a: ["href"], img: ["src", "alt"], ol: ["start"] },
     allowedSchemes: ["http", "https", "mailto", "tel"],

@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Terms & Conditions",
   description: `Terms of sale and website use for ${site.name}, Manchester, United Kingdom.`,
+  keywords: ["Aiza order terms", "custom stitching terms and conditions"],
   alternates: { canonical: "/terms-and-conditions" },
 };
 

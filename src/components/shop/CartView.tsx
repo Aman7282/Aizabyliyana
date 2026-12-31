@@ -1,5 +1,6 @@
 "use client";
 
+import { productSlug } from "@/lib/product-seo";
 import Image from "next/image";
 import Link from "next/link";
 import { formatGBP } from "@/lib/money";
@@ -28,13 +29,13 @@ export function CartView({ freeThresholdPence, ukShippingPence }: { freeThreshol
       <div className="lg:col-span-8 divide-y divide-sand border-y border-sand">
         {lines.map((line) => (
           <div key={line.key} className="flex gap-5 py-6">
-            <Link href={`/products/${line.slug}`} className="relative h-32 w-24 flex-none overflow-hidden rounded bg-sand">
+            <Link href={`/products/${productSlug(line.slug)}`} className="relative h-32 w-24 flex-none overflow-hidden rounded bg-sand">
               <Image src={line.image || "/images/placeholder.svg"} alt={line.name} fill sizes="96px" className="object-cover" />
             </Link>
             <div className="flex flex-1 flex-col justify-between">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <Link href={`/products/${line.slug}`} className="font-display text-xl hover:text-maroon">
+                  <Link href={`/products/${productSlug(line.slug)}`} className="font-display text-xl hover:text-maroon">
                     {line.name}
                   </Link>
                   {line.size && <p className="text-xs uppercase tracking-wider text-muted mt-1">Size: {line.size}</p>}

@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Privacy Policy (UK GDPR)",
   description: "How Aiza by Liyaana collects, uses, secures and protects your personal data under UK GDPR.",
+  keywords: ["Aiza customer privacy", "personal data and order information"],
   alternates: { canonical: "/privacy-policy" },
 };
 

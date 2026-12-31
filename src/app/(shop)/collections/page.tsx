@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 export const metadata: Metadata = {
   title: "Collections — Pure Silk & Pure Sheesha Silk",
   description: "Explore Aiza by Liyaana collections crafted from luxury pure silk and pure sheesha silk.",
+  keywords: ["Pakistani formal wear collections", "pure silk suits UK", "sheesha silk outfits"],
   alternates: { canonical: "/collections" },
 };
 

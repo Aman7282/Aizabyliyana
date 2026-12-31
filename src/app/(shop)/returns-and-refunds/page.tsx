@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Returns & Refunds Policy",
   description: "UK consumer cancellation rights, exchanges, and bespoke garment exemptions for Aiza by Liyaana.",
+  keywords: ["silk suit returns UK", "custom order refunds"],
   alternates: { canonical: "/returns-and-refunds" },
 };
 
