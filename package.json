@@ -2,6 +2,10 @@
   "name": "aiza-by-liyaana",
   "version": "1.0.0",
   "private": true,
+  "overrides": {
+    "mysql2": "3.27.0",
+    "effect": "3.22.1"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && npm run db:setup && next build",
